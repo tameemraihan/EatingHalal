@@ -201,6 +201,61 @@ Feature files must correspond to a documented use case. The feature file name mu
 
 ---
 
+## Task: Public Deployment and CI/CD
+
+Triggered by: "execute task: Public Deployment and CI/CD"
+
+### Current deployment baseline
+
+- A manual classroom-demo deployment has been verified on a Google Cloud Always Free `e2-micro` VM named `eatinghalal-web` in `us-central1`.
+- The VM uses Debian, Java 21 (compatible with this Java 17-targeted application), Node.js 20, Docker, Docker Compose and PostgreSQL 16 from `compose.yml`.
+- PostgreSQL is bound to `127.0.0.1:5432`; it must never be exposed publicly.
+- The application is built by running `npm --prefix frontend ci`, `npm --prefix frontend run build`, copying `frontend/dist/` to `backend/src/main/resources/static/`, then packaging/running the Spring Boot JAR with `SPRING_PROFILES_ACTIVE=demo`.
+- The database password exists only in the VM's ignored `.env` file. It must never be committed, logged, added to GitHub Actions secrets, or included in screenshots.
+- The current public demo uses synthetic fixtures and known demo credentials. It is suitable only for coursework demonstration, never for real users or real data.
+
+### Goal
+
+Turn the verified manual deployment into a repeatable, reviewed deployment process, then add CI/CD. Do not claim that automated deployment exists until a successful end-to-end workflow run has been verified.
+
+### Required implementation order
+
+1. **Stabilise the VM runtime**
+   - Create a systemd service for the Spring Boot application so it survives SSH disconnects and VM restarts.
+   - Start PostgreSQL through Compose before the application starts.
+   - Use an explicit Java memory limit appropriate for the 1 GB VM.
+   - Keep the service configuration and VM `.env` file outside Git; document their required values without recording secrets.
+
+2. **Add a versioned deployment script**
+   - Add a clear script under `scripts/` that updates the checked-out repository, builds the React frontend, copies the built assets into the backend static directory, packages the backend, and restarts the systemd service.
+   - The script must fail on errors and must not print secret values.
+   - Validate it manually on the VM before automating it.
+
+3. **Add continuous integration**
+   - Add a GitHub Actions workflow that runs on pull requests and pushes.
+   - It must run the backend Maven test suite and build the frontend.
+   - Use the project-supported Java and Node versions; do not replace real PostgreSQL integration tests with mocks.
+
+4. **Add continuous deployment only after CI passes**
+   - Deploy only from the approved default branch after successful checks.
+   - Prefer a dedicated, least-privilege deployment user and SSH key rather than a personal Cloud Console session.
+   - Store only connection information in GitHub repository secrets: `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_PRIVATE_KEY`, and a verified `DEPLOY_KNOWN_HOSTS` value.
+   - Do not store `DATABASE_PASSWORD` in GitHub. It remains in the VM `.env` file.
+   - The workflow should connect through SSH and invoke the already tested deployment script, rather than duplicating build/deployment commands inline.
+
+5. **Verify and document**
+   - Confirm that the public application returns HTTP 200 and that the shopping-list CRUD flow works after an automated deployment.
+   - Capture a screenshot of the successful GitHub Actions workflow and a public-browser verification for the blog post.
+   - Update `README.md`, the Software Architecture Document, and setup/deployment documentation to distinguish verified capabilities from planned work.
+
+### Security and publication constraints
+
+- Do not commit `.env`, private keys, passwords, access tokens, external IPs that the team does not intend to publish, or Cloud billing information.
+- Keep PostgreSQL private to the VM. Public access should be limited to the web application port until a reverse proxy, domain and HTTPS are configured.
+- Before publishing implementation changes, present the changed files, validation performed, remaining limitations and planned public-facing URL to the user for review. Commit, push or create a PR only after explicit approval.
+
+---
+
 ## Task: Write Blog Post
 
 Triggered by: "execute task: Write Blog Post"
