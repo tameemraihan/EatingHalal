@@ -12,13 +12,22 @@ export function PageTitle({ title, copy, action }) {
       spacing={2}
       mb={3}
     >
-      <Box>
+      <Box minWidth={0} flex={1}>
         <Typography variant="h4" component="h1" gutterBottom>
           {title}
         </Typography>
         {copy && <Typography color="text.secondary">{copy}</Typography>}
       </Box>
-      {action}
+      {action && (
+        <Box
+          sx={{
+            flexShrink: 0,
+            "& .MuiButton-root": { width: { xs: "100%", sm: "auto" } },
+          }}
+        >
+          {action}
+        </Box>
+      )}
     </Stack>
   );
 }
@@ -29,8 +38,9 @@ export function ProductAvatar() {
       sx={{
         bgcolor: "grey.100",
         color: "text.secondary",
-        width: 56,
-        height: 56,
+        width: { xs: 48, sm: 56 },
+        height: { xs: 48, sm: 56 },
+        flexShrink: 0,
       }}
     >
       <Inventory2Outlined />
@@ -62,7 +72,12 @@ export function ImageInput({
   return (
     <Paper
       variant="outlined"
-      sx={{ p: 2.5, textAlign: "center", bgcolor: "grey.50" }}
+      sx={{
+        p: { xs: 2, sm: 2.5 },
+        minWidth: 0,
+        textAlign: "center",
+        bgcolor: "grey.50",
+      }}
     >
       {file ? (
         <CheckCircleOutlined color="success" />
@@ -88,6 +103,7 @@ export function ImageInput({
         disabled={busy}
         aria-label={(file ? "Replace " : "Choose ") + title.toLowerCase()}
         onClick={() => input.current?.click()}
+        sx={{ width: { xs: "100%", sm: "auto" } }}
       >
         {file ? "Replace image" : "Choose image"}
       </Button>
