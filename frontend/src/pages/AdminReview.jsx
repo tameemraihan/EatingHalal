@@ -1,9 +1,13 @@
 import React, { useState } from "react";
 import {
+  Box,
   Button,
   Chip,
+  Divider,
   FormControl,
   InputLabel,
+  List,
+  ListItem,
   MenuItem,
   Paper,
   Select,
@@ -16,6 +20,7 @@ import {
   TableRow,
   TextField,
   Typography,
+  useMediaQuery,
 } from "@mui/material";
 import { PageTitle } from "../components/Shared.jsx";
 import { verdictColor } from "./Assessment.jsx";
@@ -29,6 +34,7 @@ export default function AdminReview({
   adminState,
   onRetry,
 }) {
+  const compact = useMediaQuery((theme) => theme.breakpoints.down("lg"));
   const [status, setStatus] = useState("all");
   const filtered = records.filter(
     (item) => status === "all" || item.verdict === status,
@@ -39,12 +45,19 @@ export default function AdminReview({
         title="Stored assessments"
         copy="Find and review saved product assessments."
       />
-      <Paper variant="outlined" sx={{ p: 2.5, mb: 3 }}>
+      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 2.5 }, mb: 3 }}>
         <Stack
           component="form"
           onSubmit={onSearch}
-          direction={{ xs: "column", sm: "row" }}
-          spacing={2}
+          sx={{
+            display: "grid",
+            gridTemplateColumns: {
+              xs: "minmax(0,1fr)",
+              sm: "repeat(2,minmax(0,1fr))",
+              md: "minmax(0,1fr) 10rem auto",
+            },
+            gap: 2,
+          }}
         >
           <TextField
             fullWidth
@@ -52,8 +65,9 @@ export default function AdminReview({
             label="Search assessments"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            sx={{ minWidth: 0, gridColumn: { sm: "1 / -1", md: 1 } }}
           />
-          <FormControl size="small" sx={{ minWidth: 170 }}>
+          <FormControl size="small" sx={{ minWidth: 0 }}>
             <InputLabel>Status</InputLabel>
             <Select
               label="Status"
@@ -89,6 +103,51 @@ export default function AdminReview({
         <Typography color="text.secondary">
           No matching assessments. Try another product name or status.
         </Typography>
+      ) : compact ? (
+        <Paper variant="outlined">
+          <List aria-label="Stored assessments" disablePadding>
+            {filtered.map((item, index) => (
+              <React.Fragment key={item.id}>
+                <ListItem sx={{ display: "block", p: { xs: 2, sm: 2.5 } }}>
+                  <Box minWidth={0}>
+                    <Typography variant="subtitle2">
+                      {item.product.name}
+                    </Typography>
+                    {item.product.brand && (
+                      <Typography variant="body2" color="text.secondary">
+                        {item.product.brand}
+                      </Typography>
+                    )}
+                  </Box>
+                  <Stack
+                    direction="row"
+                    justifyContent="space-between"
+                    alignItems="center"
+                    useFlexGap
+                    flexWrap="wrap"
+                    gap={1.5}
+                    mt={1.5}
+                  >
+                    <Chip
+                      size="small"
+                      variant="outlined"
+                      color={verdictColor(item.verdict)}
+                      label={item.verdict}
+                    />
+                    <Button
+                      disabled={busy}
+                      onClick={() => onReview(item.id)}
+                      aria-label={"Review " + item.product.name}
+                    >
+                      Review
+                    </Button>
+                  </Stack>
+                </ListItem>
+                {index < filtered.length - 1 && <Divider component="li" />}
+              </React.Fragment>
+            ))}
+          </List>
+        </Paper>
       ) : (
         <TableContainer component={Paper} variant="outlined">
           <Table

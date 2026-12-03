@@ -20,7 +20,12 @@ import ChevronRight from "@mui/icons-material/ChevronRight";
 import { PageTitle, ProductAvatar } from "../components/Shared.jsx";
 function SearchForm({ query, setQuery, onSearch, busy }) {
   return (
-    <Stack direction="row" spacing={1} component="form" onSubmit={onSearch}>
+    <Stack
+      direction={{ xs: "column", sm: "row" }}
+      spacing={1.5}
+      component="form"
+      onSubmit={onSearch}
+    >
       <TextField
         fullWidth
         required
@@ -44,7 +49,7 @@ function SearchForm({ query, setQuery, onSearch, busy }) {
         variant="contained"
         disableElevation
         disabled={busy}
-        sx={{ px: { xs: 2, sm: 3 } }}
+        sx={{ px: { xs: 2, sm: 3 }, flexShrink: 0 }}
       >
         Search
       </Button>
@@ -121,9 +126,9 @@ export default function ProductCheck({
                   <ListItemButton
                     disabled={busy}
                     onClick={() => onSelect(product.id)}
-                    sx={{ p: 2.5 }}
+                    sx={{ p: { xs: 2, sm: 2.5 }, alignItems: "flex-start" }}
                   >
-                    <ListItemAvatar sx={{ minWidth: 76 }}>
+                    <ListItemAvatar sx={{ minWidth: { xs: 60, sm: 76 } }}>
                       <ProductAvatar />
                     </ListItemAvatar>
                     <ListItemText

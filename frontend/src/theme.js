@@ -94,8 +94,25 @@ export const theme = createTheme({
     },
     MuiButton: {
       styleOverrides: {
+        root: { minHeight: 44 },
         sizeSmall: { fontSize: "0.85rem" },
         sizeLarge: { fontSize: "1rem" },
+      },
+    },
+    MuiIconButton: {
+      styleOverrides: { root: { minWidth: 44, minHeight: 44 } },
+    },
+    MuiTypography: { styleOverrides: { root: { overflowWrap: "anywhere" } } },
+    MuiContainer: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          paddingLeft: "max(16px, env(safe-area-inset-left))",
+          paddingRight: "max(16px, env(safe-area-inset-right))",
+          [theme.breakpoints.up("sm")]: {
+            paddingLeft: "max(24px, env(safe-area-inset-left))",
+            paddingRight: "max(24px, env(safe-area-inset-right))",
+          },
+        }),
       },
     },
     MuiTab: {

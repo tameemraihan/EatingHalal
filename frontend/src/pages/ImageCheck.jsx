@@ -13,6 +13,7 @@ import {
   Stepper,
   TextField,
   Typography,
+  useMediaQuery,
 } from "@mui/material";
 import ArrowBack from "@mui/icons-material/ArrowBack";
 import ExpandMore from "@mui/icons-material/ExpandMore";
@@ -29,6 +30,7 @@ export default function ImageCheck({
   onBack,
   review,
 }) {
+  const compactSteps = useMediaQuery((theme) => theme.breakpoints.down("md"));
   const url = useImageUrl(file);
   const change = (field, value) =>
     setDraft((current) => ({ ...current, [field]: value }));
@@ -50,7 +52,15 @@ export default function ImageCheck({
             : "Choose a clear image of the ingredients from your gallery or camera."
         }
       />
-      <Stepper activeStep={review ? 1 : 0} sx={{ mb: 4 }}>
+      <Stepper
+        alternativeLabel={compactSteps}
+        activeStep={review ? 1 : 0}
+        sx={{
+          mb: { xs: 3, md: 4 },
+          "& .MuiStep-root": { minWidth: 0 },
+          "& .MuiStepLabel-label": { overflowWrap: "anywhere" },
+        }}
+      >
         {["Choose image", "Review ingredients", "View assessment"].map(
           (step) => (
             <Step key={step}>
@@ -62,12 +72,21 @@ export default function ImageCheck({
       {review ? (
         <Box
           display="grid"
-          gridTemplateColumns={{ xs: "1fr", md: "320px minmax(0,1fr)" }}
+          gridTemplateColumns={{
+            xs: "minmax(0,1fr)",
+            sm: "minmax(180px,0.8fr) minmax(0,1.2fr)",
+            md: "320px minmax(0,1fr)",
+          }}
           gap={3}
         >
           <Paper
             variant="outlined"
-            sx={{ p: 2.5, bgcolor: "grey.50", alignSelf: "start" }}
+            sx={{
+              p: { xs: 2, sm: 2.5 },
+              minWidth: 0,
+              bgcolor: "grey.50",
+              alignSelf: "start",
+            }}
           >
             <Typography variant="subtitle2" mb={2}>
               Selected packaging image
@@ -79,7 +98,7 @@ export default function ImageCheck({
                 alt="Selected packaging for ingredient review"
                 sx={{
                   width: "100%",
-                  maxHeight: 300,
+                  maxHeight: { xs: 140, sm: 260, md: 300 },
                   objectFit: "contain",
                   bgcolor: "white",
                 }}
@@ -103,7 +122,7 @@ export default function ImageCheck({
               Change image
             </Button>
           </Paper>
-          <Box component="form" onSubmit={onAssess}>
+          <Box component="form" onSubmit={onAssess} minWidth={0}>
             {extraction?.missingFields?.includes("ingredients") && (
               <Alert severity="warning" sx={{ mb: 2 }}>
                 Ingredients could not be extracted. Enter them from the label to
@@ -183,6 +202,7 @@ export default function ImageCheck({
                 variant="contained"
                 disableElevation
                 disabled={busy}
+                sx={{ width: { xs: "100%", sm: "auto" } }}
               >
                 Assess ingredients
               </Button>
