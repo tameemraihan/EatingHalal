@@ -10,9 +10,16 @@ import io.cucumber.java.Before;
 import io.cucumber.java.en.*;
 import io.restassured.RestAssured;
 import io.restassured.filter.session.SessionFilter;
+import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 import java.util.*;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
+import java.io.*;
+import javax.imageio.ImageIO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -21,6 +28,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 public class UseCaseSteps {
   @LocalServerPort int port;
   @Autowired ProductRepository products;
+  @Autowired ProductImageRepository productImages;
   @Autowired AssessmentRepository assessments;
   @Autowired ShoppingListEntryRepository entries;
   @Autowired UserAccountRepository users;
@@ -33,11 +41,13 @@ public class UseCaseSteps {
   private Product selected;
   private UUID selectedEntry;
   private String assessmentQuery = "";
+  private byte[] packagingImage;
 
   @Before
   public void reset() {
     entries.deleteAll();
     assessments.deleteAll();
+    productImages.deleteAll();
     products.deleteAll();
     users.deleteAll();
     for (String name : new String[] {"demo", "other", "admin"})
@@ -45,6 +55,17 @@ public class UseCaseSteps {
           new UserAccount(
               name, passwords.encode("test-password"), name.equals("admin") ? "ADMIN" : "USER"));
     TestEnvironment.PROVIDER_RESPONSE.set("{\"products\":[]}");
+    TestEnvironment.OCR_LINES.set(
+        List.of(
+            new com.eatinghalal.integration.OcrClient.TextLine("Example Oat Biscuits", 0.96),
+            new com.eatinghalal.integration.OcrClient.TextLine(
+                "Ingredients: oats, sugar, sunflower oil", 0.95),
+            new com.eatinghalal.integration.OcrClient.TextLine(
+                "Manufacturer: Example Foods GmbH", 0.94),
+            new com.eatinghalal.integration.OcrClient.TextLine(
+                "Example Street 1, Berlin", 0.92),
+            new com.eatinghalal.integration.OcrClient.TextLine(
+                "Country of origin: Germany", 0.95)));
     org.springframework.test.util.ReflectionTestUtils.setField(
         externalClient, "lastSearch", java.time.Instant.EPOCH);
     ((Map<?, ?>)
@@ -549,5 +570,244 @@ public class UseCaseSteps {
   public void csrfRejected() {
     assertEquals(403, response.statusCode());
     assertEquals(1, entries.findById(selectedEntry).orElseThrow().quantity);
+  }
+
+  @When("the user chooses to upload a product packaging photo")
+  public void choosesPhotoUpload() {
+    response = request().get("/api/photos");
+  }
+
+  @Then("the product packaging photo upload flow is started")
+  public void photoUploadStarted() {
+    assertEquals(200, response.statusCode());
+    assertEquals(false, response.path("cameraRequired"));
+    assertTrue(response.<List<String>>path("acceptedTypes").contains("image/webp"));
+  }
+
+  @Given("reliable product information and the halal assessment pipeline are available")
+  public void reliableInformation() {
+    selected.ingredients = "Water, oats, sunflower oil, sea salt";
+    selected.brand = "Example Foods GmbH";
+    products.save(selected);
+  }
+
+  @Then("the system normalises the product data into the canonical format")
+  public void canonicalAssessmentInput() {
+    HalalAssessment assessment =
+        assessments.findFirstByProductIdOrderByVersionDesc(selected.id).orElseThrow();
+    assertTrue(assessment.inputSnapshot.contains("ingredients"));
+    assertTrue(assessment.inputSnapshot.contains("Example Foods GmbH"));
+  }
+
+  @Then("the system creates and stores a halal assessment for {string}")
+  public void generatedAssessment(String name) {
+    assertEquals(200, response.statusCode());
+    HalalAssessment assessment =
+        assessments.findFirstByProductIdOrderByVersionDesc(product(name).id).orElseThrow();
+    assertEquals("llm-halal-assessment-v1", assessment.evaluatorVersion);
+  }
+
+  @Then("the system displays the product details, halal status, and justification")
+  public void generatedAssessmentDisplayed() {
+    productDetails();
+    verdict();
+    justification();
+  }
+
+  @Given("the OCR engine is available")
+  public void ocrAvailable() {
+    assertNotNull(TestEnvironment.OCR_LINES.get());
+  }
+
+  @Given("the user has a valid product packaging image with readable information")
+  public void validPackagingImage() throws IOException {
+    packagingImage = imageBytes();
+  }
+
+  @Given("the user has selected an unsupported or corrupted image file")
+  public void corruptedPackagingImage() {
+    packagingImage = new byte[] {1, 2, 3, 4};
+  }
+
+  @Given("the user has selected a valid but unreadable product packaging image")
+  public void unreadablePackagingImage() throws IOException {
+    packagingImage = imageBytes();
+    TestEnvironment.OCR_LINES.set(List.of());
+  }
+
+  @Given("the user has uploaded a readable product packaging image with ingredients only")
+  public void incompletePackagingImage() throws IOException {
+    packagingImage = imageBytes();
+    TestEnvironment.OCR_LINES.set(
+        List.of(
+            new com.eatinghalal.integration.OcrClient.TextLine(
+                "Ingredients: flour, water, salt", 0.93)));
+    uploadPackagingImage();
+  }
+
+  @When("the user uploads the product packaging image")
+  public void uploadPackagingImage() {
+    response =
+        mutation()
+            .multiPart("photo", "packaging.png", packagingImage, "image/png")
+            .post("/api/photos");
+  }
+
+  @When("the user uploads a valid replacement product packaging image")
+  public void uploadReplacementImage() throws IOException {
+    validPackagingImage();
+    uploadPackagingImage();
+  }
+
+  @When("the system structures the extracted product information")
+  public void structuresProductInformation() {
+    assertNotNull(response);
+  }
+
+  @Then("the system validates the image file")
+  public void validatesImage() {
+    assertEquals(200, response.statusCode());
+  }
+
+  @Then("the system validates the replacement image file")
+  public void validatesReplacementImage() {
+    validatesImage();
+  }
+
+  @Then("the system extracts text and confidence scores from the image")
+  public void extractsText() {
+    assertFalse(response.<String>path("rawText").isBlank());
+    assertTrue(response.<Float>path("ingredients.confidence") > 0);
+  }
+
+  @Then("the system structures the available product information")
+  public void structuresInformation() {
+    String ingredients = response.path("ingredients.value");
+    assertTrue(ingredients.contains("oats"));
+    assertFalse(ingredients.contains("Manufacturer"));
+    assertEquals("Example Foods GmbH", response.path("manufacturer.value"));
+    assertEquals("Example Street 1, Berlin", response.path("manufacturerAddress.value"));
+    assertEquals("Germany", response.path("countryOfOrigin.value"));
+  }
+
+  @Then("the system prepares canonical product data for the halal assessment pipeline")
+  public void preparesCanonicalProductData() {
+    assertTrue(response.<List<String>>path("missingFields").isEmpty());
+    assertEquals(true, response.path("requiresConfirmation"));
+  }
+
+  @Then("the system returns an invalid-image error")
+  public void invalidImageError() {
+    assertEquals(400, response.statusCode());
+    assertTrue(response.<String>path("message").contains("valid JPEG"));
+  }
+
+  @Then("the system informs the user that the photo cannot be read reliably")
+  public void unreadableImageError() {
+    assertEquals(422, response.statusCode());
+    assertTrue(response.<String>path("message").contains("cannot be read reliably"));
+  }
+
+  @Then("the system asks the user to upload another product photo")
+  public void asksForAnotherPhoto() {
+    unreadableImageError();
+  }
+
+  @Then("the system treats the ingredients as sufficient required information")
+  public void identifiesMissingInformation() {
+    assertEquals(200, response.statusCode());
+    assertTrue(response.<List<String>>path("missingFields").isEmpty());
+    assertEquals("", response.path("productName.value"));
+    assertEquals("", response.path("manufacturer.value"));
+  }
+
+  @Then("the system permits assessment without other product details")
+  public void asksForCompletePhoto() {
+    long productsBefore = products.count();
+    long assessmentsBefore = assessments.count();
+    response =
+        mutation()
+            .contentType(ContentType.JSON)
+            .body(
+                Map.of(
+                    "productName", "",
+                    "manufacturer", "",
+                    "manufacturerAddress", "",
+                    "countryOfOrigin", "",
+                    "ingredients", "flour, water, salt"))
+            .post("/api/photos/assess");
+    assertEquals(200, response.statusCode());
+    assertEquals("Unidentified packaged product", response.path("product.name"));
+    assertEquals("Halal", response.path("verdict"));
+    assertEquals(false, response.path("persisted"));
+    assertNull(response.path("id"));
+    assertEquals(productsBefore, products.count());
+    assertEquals(assessmentsBefore, assessments.count());
+    assertEquals(0, productImages.count());
+  }
+
+  @Given("the user is signed in to save a product")
+  public void signedInToSaveProduct() {
+    login("demo");
+  }
+
+  @When("the user explicitly saves a complete image product submission")
+  public void savesCompleteImageProduct() throws IOException {
+    byte[] frontImage = imageBytes();
+    byte[] packagingView = imageBytes();
+    response =
+        mutation()
+            .multiPart("productName", "Saved Oat Biscuits")
+            .multiPart("description", "A packet of oat biscuits")
+            .multiPart("manufacturer", "Example Foods GmbH")
+            .multiPart("ingredients", "oats, sugar, sunflower oil")
+            .multiPart("manufacturerAddress", "Example Street 1, Berlin")
+            .multiPart("countryOfOrigin", "Germany")
+            .multiPart("frontView", "front.png", frontImage, "image/png")
+            .multiPart("packagingView", "packaging.png", packagingView, "image/png")
+            .post("/api/photos/save");
+  }
+
+  @Then("the system persists the product, assessment and required product images")
+  public void persistsCompleteImageProduct() {
+    assertEquals(200, response.statusCode());
+    assertEquals(true, response.path("persisted"));
+    UUID productId = UUID.fromString(response.path("product.id"));
+    assertEquals(1, products.count());
+    assertEquals(1, assessments.count());
+    assertEquals(2, productImages.countByProductId(productId));
+  }
+
+  @When("the user attempts to save an incomplete image product submission")
+  public void savesIncompleteImageProduct() throws IOException {
+    response =
+        mutation()
+            .multiPart("productName", "Incomplete Oat Biscuits")
+            .multiPart("description", "")
+            .multiPart("ingredients", "oats, sugar")
+            .multiPart("packagingView", "packaging.png", imageBytes(), "image/png")
+            .post("/api/photos/save");
+  }
+
+  @Then("the system rejects the save and stores no image-derived product data")
+  public void rejectsIncompleteImageProduct() {
+    assertEquals(400, response.statusCode());
+    assertEquals(0, products.count());
+    assertEquals(0, assessments.count());
+    assertEquals(0, productImages.count());
+  }
+
+  private byte[] imageBytes() throws IOException {
+    BufferedImage image = new BufferedImage(900, 500, BufferedImage.TYPE_INT_RGB);
+    Graphics2D graphics = image.createGraphics();
+    graphics.setColor(Color.WHITE);
+    graphics.fillRect(0, 0, image.getWidth(), image.getHeight());
+    graphics.setColor(Color.BLACK);
+    graphics.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 30));
+    graphics.drawString("Ingredients and manufacturer details", 40, 100);
+    graphics.dispose();
+    ByteArrayOutputStream output = new ByteArrayOutputStream();
+    ImageIO.write(image, "png", output);
+    return output.toByteArray();
   }
 }

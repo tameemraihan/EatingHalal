@@ -20,7 +20,7 @@
 6. [Extension Points](#6-extension-points)
    - [6.1 Assessment Result Displayed](#61-assessment-result-displayed)
 
-> Implementation status: Implemented: stored result viewing and unavailable response. Automatic new verdict generation is not implemented. See [the project README](../../README.md#implementation-status).
+> Implementation status: Implemented: stored result viewing, versioned OpenAI screening with strict JSON format and verdict-consistency validation, result persistence, and an explicit unavailable response when ingredients are insufficient. See [the project README](../../README.md#implementation-status).
 
 ## 1. Brief Description
 
@@ -51,9 +51,10 @@ At [step 2 of the basic flow](#21-basic-flow), no stored assessment exists for t
 
 1. The system fetches the required product data from the available data sources when needed.
 2. The system normalises the selected product data into the canonical format used by the halal assessment pipeline. This format is also used for data extracted from an [uploaded product photo (UC03)](UC03-upload-product-photo.md).
-3. The system runs the halal assessment pipeline using the normalised product information.
-4. The system stores the resulting assessment in the assessment-results database.
-5. The flow resumes at [step 4 of the basic flow](#21-basic-flow).
+3. OpenAI assesses the reviewed canonical product information using the versioned assessment prompt and response schema.
+4. The backend validates the response shape, verdict, confidence, limitations and quoted ingredient evidence. Invalid output receives one constrained retry and continued failure produces no assessment.
+5. The system stores the validated assessment in the assessment-results database.
+6. The flow resumes at [step 4 of the basic flow](#21-basic-flow).
 
 #### 2.2.2 Assessment Cannot Be Completed
 
@@ -73,7 +74,7 @@ At [step 1 of alternative flow 2.2.1](#221-no-stored-assessment-exists), the sys
 
 ### 3.1 Assessment Explanation
 
-The system shall display a halal status with a plain-language justification. The status shall be **Halal**, **Haram**, or **Mashbooh** where the available information supports that classification.
+The system shall display a halal status with a plain-language justification, flagged ingredient evidence, confidence and limitations. The status shall be **Halal**, **Haram**, **Mashbooh**, or **Unknown** according to the validated model response.
 
 ### 3.2 Product Information
 

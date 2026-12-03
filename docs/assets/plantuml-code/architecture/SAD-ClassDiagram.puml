@@ -16,7 +16,12 @@ package "Controller — REST request handling" #E7EFF8 {
     + assessment()
   }
   class PhotoController {
+    - extraction: PackagingExtractionService
+    - products: PhotoProductService
+    + capabilities()
     + upload()
+    + assess()
+    + save()
   }
   class AdminAssessmentController {
     - assessments: AssessmentService
@@ -42,12 +47,40 @@ package "Model — application services" #EDF2DB {
     - external: ProductDataClient
     + search()
   }
+  class LanguageModelPipeline {
+    - model: LanguageModelClient
+    - json: ObjectMapper
+    - strictJson: ObjectMapper
+    - structureSchema: JsonNode
+    - assessmentSchema: JsonNode
+    + structure()
+    + assess()
+    + ExtractedValue()
+    + toApi()
+    + StructuredPackaging()
+    + FlaggedIngredient()
+    + HalalDecision()
+  }
+  class ImageUploadValidator {
+    - maximumPixels: long
+    + validate()
+    + ValidatedImage()
+  }
   class AssessmentService {
     - assessments: AssessmentRepository
     - products: ProductRepository
+    - modelPipeline: LanguageModelPipeline
+    - json: ObjectMapper
     + current()
     + search()
+    + preview()
     + detail()
+  }
+  class PackagingExtractionService {
+    - ocr: OcrClient
+    - modelPipeline: LanguageModelPipeline
+    - images: ImageUploadValidator
+    + extract()
   }
   class ShoppingListService {
     - entries: ShoppingListEntryRepository
@@ -60,6 +93,14 @@ package "Model — application services" #EDF2DB {
     + remove()
     + clear()
   }
+  class PhotoProductService {
+    - products: ProductRepository
+    - productImages: ProductImageRepository
+    - assessments: AssessmentService
+    - images: ImageUploadValidator
+    + assess()
+    + save()
+  }
 }
 package "Model — domain / persistent entities" #EDF2DB {
   class Product {
@@ -71,8 +112,17 @@ package "Model — domain / persistent entities" #EDF2DB {
     + ingredients: String
     + labels: String
     + source: String
+    + manufacturerAddress: String
+    + countryOfOrigin: String
     + sourceUrl: String
     + retrievedAt: Instant
+  }
+  class ProductImage {
+    + id: UUID
+    + product: Product
+    + role: String
+    + contentType: String
+    + createdAt: Instant
   }
   class HalalAssessment {
     + id: UUID
@@ -82,6 +132,7 @@ package "Model — domain / persistent entities" #EDF2DB {
     + justification: String
     + inputSnapshot: String
     + evaluatorVersion: String
+    + modelOutput: String
     + assessedAt: Instant
   }
   class UserAccount {
@@ -103,37 +154,70 @@ package "Model — framework-generated repositories" #EDF2DB {
   }
   interface AssessmentRepository {
   }
+  interface ProductImageRepository {
+  }
   interface ProductRepository {
   }
   interface ShoppingListEntryRepository {
   }
 }
 package "Model — product-source integration" #EDF2DB {
+  class RapidOcrClient {
+    + extract()
+  }
+  interface LanguageModelClient {
+  }
   class OpenFoodFactsClient {
     - client: RestClient
     - enabled: boolean
     - baseUrl: String
     + search()
   }
+  interface OcrClient {
+  }
   interface ProductDataClient {
+  }
+  class OpenAiLanguageModelClient {
+    - json: ObjectMapper
+    - http: HttpClient
+    - endpoint: URI
+    - apiKey: String
+    - structuringModel: String
+    - assessmentModel: String
+    - requestTimeout: Duration
+    + generate()
   }
 }
 ProductController ..> ProductLookupService : uses
 ProductController ..> AssessmentService : uses
+PhotoController ..> PackagingExtractionService : uses
+PhotoController ..> PhotoProductService : uses
 AdminAssessmentController ..> AssessmentService : uses
 ShoppingListController ..> ShoppingListService : uses
+RapidOcrClient ..|> OcrClient
 OpenFoodFactsClient ..|> ProductDataClient
+OpenAiLanguageModelClient ..|> LanguageModelClient
+Product "1" -- "0..*" ProductImage
 Product "1" -- "0..*" HalalAssessment
 UserAccount "1" -- "0..*" ShoppingListEntry
 Product "1" -- "0..*" ShoppingListEntry
 ProductLookupService ..> ProductRepository : uses
 ProductLookupService ..> ProductDataClient : uses
+LanguageModelPipeline ..> LanguageModelClient : uses
 AssessmentService ..> AssessmentRepository : uses
 AssessmentService ..> ProductRepository : uses
+AssessmentService ..> LanguageModelPipeline : uses
+PackagingExtractionService ..> OcrClient : uses
+PackagingExtractionService ..> LanguageModelPipeline : uses
+PackagingExtractionService ..> ImageUploadValidator : uses
 ShoppingListService ..> ShoppingListEntryRepository : uses
 ShoppingListService ..> UserAccountRepository : uses
 ShoppingListService ..> ProductRepository : uses
 ShoppingListService ..> AssessmentRepository : uses
+PhotoProductService ..> ProductRepository : uses
+PhotoProductService ..> ProductImageRepository : uses
+PhotoProductService ..> AssessmentService : uses
+PhotoProductService ..> ImageUploadValidator : uses
 ReactApp ..> ProductController : HTTP
 ReactApp ..> ShoppingListController : HTTP
 ReactApp ..> AdminAssessmentController : HTTP

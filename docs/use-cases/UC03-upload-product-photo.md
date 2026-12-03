@@ -8,7 +8,9 @@
    - [2.2 Alternative Flows](#22-alternative-flows)
      - [2.2.1 Invalid Image File](#221-invalid-image-file)
      - [2.2.2 Unreadable Photo](#222-unreadable-photo)
-     - [2.2.3 Insufficient Product Information](#223-insufficient-product-information)
+     - [2.2.3 Missing Ingredients](#223-missing-ingredients)
+     - [2.2.4 Explicitly Save the Product](#224-explicitly-save-the-product)
+     - [2.2.5 Incomplete Save Submission](#225-incomplete-save-submission)
    - [Activity Diagram](#activity-diagram)
 3. [Special Requirements](#3-special-requirements)
    - [3.1 Image Validation](#31-image-validation)
@@ -21,14 +23,14 @@
 6. [Extension Points](#6-extension-points)
    - [6.1 Structured Product Data Prepared](#61-structured-product-data-prepared)
 
-> Implementation status: Not implemented: OCR, image decoding/validation, confidence evaluation and canonical extraction. The UI/endpoint only report availability; all four OCR flow scenarios are pending. See [the project README](../../README.md#implementation-status).
+> Implementation status: Implemented: JPEG, PNG and WebP decoding and validation, CPU-based OCR, schema-constrained OpenAI structuring, backend format validation, missing-field reporting, temporary assessment and an explicit authenticated save flow. HEIC/HEIF is unsupported. Assessment-only inputs and results are not retained; explicitly saved products retain two required images and an optional third image. See [the project README](../../README.md#implementation-status).
 
 ## 1. Brief Description
 
-A **User** uploads a photo of a packaged food product when a suitable product cannot be found through search, or when the user chooses to identify a product from its packaging. The system validates the image, uses Optical Character Recognition (OCR) to extract text, and uses an OCR/Large Language Model (LLM) service to structure the available product information. The resulting data is prepared in the canonical format required by the halal assessment pipeline.
+A **User** chooses the packaging-image option directly or after an unsuccessful search, then supplies an existing gallery image or a newly captured image of packaged food. The system validates the image, uses a local CPU-based Optical Character Recognition (OCR) engine to extract positioned text blocks, and asks OpenAI to structure the ingredients and available manufacturing details. The backend validates the model response format before the user reviews the canonical product data. OCR wording differences do not block the response. The resulting assessment remains temporary unless the signed-in user explicitly saves a complete product submission.
 
 **Primary actor:** User<br>
-**Supporting actors:** Optical Character Recognition (OCR) Service; OCR/Large Language Model (LLM) Service<br>
+**Supporting actors:** Local Optical Character Recognition (OCR) engine; OpenAI API<br>
 **Trigger:** The user wants to identify a packaged product by uploading a photo of its packaging.
 
 ## 2. Flow of Events
@@ -38,12 +40,15 @@ A **User** uploads a photo of a packaged food product when a suitable product ca
 1. The user chooses to upload a product packaging photo.
 2. The user selects and uploads a photo.
 3. The system validates the image file.
-4. The system sends the valid image to the OCR Service.
-5. The OCR Service extracts recognised text and confidence scores from the image.
+4. The system processes the valid image with the local OCR engine.
+5. The OCR engine extracts recognised text and confidence scores from the image.
 6. The system evaluates the extracted text and its confidence.
-7. The OCR/LLM Service structures the available product data, including certifications, ingredients, manufacturer, and country of origin.
-8. The system prepares the extracted data in the canonical product-data format used by the halal assessment pipeline.
-9. The use case ends.
+7. OpenAI structures the available ingredients, product name, manufacturer, address, and country-of-origin data using the OCR blocks and coordinates.
+8. The backend validates the required JSON structure, required fields and confidence ranges without rejecting OCR/model wording differences.
+9. The system prepares the validated data in the canonical product-data format used by the halal assessment pipeline.
+10. The user reviews or corrects the ingredients and requests a best-shot assessment.
+11. The system returns the validated assessment without persisting the image, product data or assessment.
+12. Unless the user explicitly chooses to save the product, the use case ends with no database write.
 
 ### 2.2 Alternative Flows
 
@@ -64,13 +69,33 @@ At [step 6 of the basic flow](#21-basic-flow), the extracted text has insufficie
 3. The user uploads a replacement photo.
 4. The flow resumes at [step 3 of the basic flow](#21-basic-flow).
 
-#### 2.2.3 Insufficient Product Information
+#### 2.2.3 Missing Ingredients
 
-At [step 7 of the basic flow](#21-basic-flow), the extracted information is insufficient to prepare usable structured product data.
+At [step 7 of the basic flow](#21-basic-flow), ingredients could not be extracted. Manufacturer and other product details are optional and do not activate this flow.
 
-1. The system informs the user which essential product information could not be identified.
-2. The user uploads a clearer or more complete photo of the product packaging.
-3. The flow resumes at [step 3 of the basic flow](#21-basic-flow).
+1. The system identifies ingredients as the only missing required field.
+2. The user reviews and enters the ingredients from the packaging or chooses another image.
+3. Once ingredients are available, the flow resumes at [step 9 of the basic flow](#21-basic-flow).
+
+#### 2.2.4 Explicitly Save the Product
+
+At [step 12 of the basic flow](#21-basic-flow), the user chooses to save the image-derived product.
+
+1. The system requires the user to sign in.
+2. The user provides a product name and product description.
+3. The user supplies a product front-view image and a packaging-information image. The image used for extraction may be reused as the packaging-information image.
+4. The user may supply one optional extra product image.
+5. The system validates all submitted metadata and images.
+6. The system atomically stores the product, assessment, required images and optional extra image.
+7. The system marks the result as stored and the use case ends.
+
+#### 2.2.5 Incomplete Save Submission
+
+At [step 5 of alternative flow 2.2.4](#224-explicitly-save-the-product), a mandatory field or required image is missing or invalid.
+
+1. The system rejects the save and identifies the missing or invalid requirement.
+2. The system does not retain the image-derived product data, assessment or submitted images.
+3. The user may correct the submission and resume at [step 2 of alternative flow 2.2.4](#224-explicitly-save-the-product).
 
 ### Activity Diagram
 
@@ -86,30 +111,32 @@ The system shall validate the uploaded file before processing it and shall rejec
 
 ### 3.2 Product Information
 
-When information is available, the structured product data shall include certifications, ingredients, manufacturer, and country of origin. Its format shall be compatible with the data structure used for products returned by external product APIs.
+OpenAI shall return the configured JSON structure for ingredients and optional product details. The backend shall reject unknown or missing response fields and invalid confidence values, but shall not reject a structurally valid response because its evidence wording differs from the OCR text. Ingredients are the only field required to continue to assessment; other details shall not block it when absent. Product name and description become mandatory only when the user explicitly saves the product.
 
 ### 3.3 Response Time
 
-Under normal load, image validation should complete promptly and OCR analysis should complete within 10 seconds.
+Under normal load, image validation should complete promptly. Local OCR and OpenAI processing shall use bounded request timeouts.
 
 ### 3.4 Usability
 
-The photo-upload, error, and product-preview screens shall be understandable without prior training. Error messages shall explain when the user needs to upload a clearer or more complete photo.
+The photo-upload, error, and product-preview screens shall be understandable without prior training. The review screen shall distinguish the required ingredients field from optional product details and permit the user to correct extracted text.
 
 ### 3.5 Interfaces and Availability
 
-The web application communicates with the OCR and OCR/LLM services using HTTP and HTTPS. If a supporting service is unavailable, the system shall not pass unverified or incomplete extracted data to the halal assessment pipeline.
+The OCR engine runs locally. Images shall never be sent to OpenAI; only extracted OCR blocks and reviewed product data are sent. Assessment-only images, structured data and results shall not be retained. The explicit save path shall require authentication, mandatory name and description, a front-view image, a packaging-information image, and may accept one extra image. The save shall be atomic so a failed submission retains none of those records. The system shall not pass unreviewed extracted ingredients to the halal assessment pipeline; absent optional metadata shall not prevent a temporary assessment.
 
 ## 4. Preconditions
 
 1. The EatingHalal web application is available to the user.
 2. The user has a photo of a packaged food product to upload.
-3. The OCR and OCR/LLM services are available.
+3. The local OCR engine and OpenAI API are available.
 
 ## 5. Postconditions
 
 1. A valid uploaded photo has been processed, or the user has been informed why it could not be processed.
 2. When sufficient information is extracted, canonical structured product data is available for [View Halal Status of a Product (UC02)](UC02-view-halal-status.md).
+3. Unless the user completed [alternative flow 2.2.4](#224-explicitly-save-the-product), no image-derived product, assessment or image has been stored.
+4. After a successful [alternative flow 2.2.4](#224-explicitly-save-the-product), the complete product, assessment and selected images are stored.
 
 ## 6. Extension Points
 

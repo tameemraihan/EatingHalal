@@ -30,6 +30,12 @@ public class Product {
   @Column(nullable = false)
   public String source;
 
+  @Column(name = "manufacturer_address", nullable = false)
+  public String manufacturerAddress;
+
+  @Column(name = "country_of_origin", nullable = false)
+  public String countryOfOrigin;
+
   @Column(name = "source_url", nullable = false, columnDefinition = "text")
   public String sourceUrl;
 
@@ -47,6 +53,30 @@ public class Product {
       String source,
       String sourceUrl,
       String barcode) {
+    this(
+        name,
+        brand,
+        packageDescription,
+        ingredients,
+        labels,
+        source,
+        sourceUrl,
+        barcode,
+        "",
+        "");
+  }
+
+  public Product(
+      String name,
+      String brand,
+      String packageDescription,
+      String ingredients,
+      String labels,
+      String source,
+      String sourceUrl,
+      String barcode,
+      String manufacturerAddress,
+      String countryOfOrigin) {
     this.id = UUID.randomUUID();
     this.name = name;
     this.brand = brand;
@@ -54,6 +84,8 @@ public class Product {
     this.ingredients = ingredients;
     this.labels = labels;
     this.source = source;
+    this.manufacturerAddress = manufacturerAddress;
+    this.countryOfOrigin = countryOfOrigin;
     this.sourceUrl = sourceUrl;
     this.barcode = barcode;
     this.retrievedAt = Instant.now();

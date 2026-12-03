@@ -45,7 +45,8 @@ for name, (kind, package, code) in classes.items():
 lines += ['ReactApp ..> ProductController : HTTP', 'ReactApp ..> ShoppingListController : HTTP', 'ReactApp ..> AdminAssessmentController : HTTP', 'ReactApp ..> SessionController : HTTP', 'ReactApp ..> PhotoController : HTTP', 'note bottom', 'Classes, fields and dependency types are extracted from Java source.', 'React component names are extracted from the frontend design.', 'Method parameter detail and framework classes are omitted for readability.', 'end note', '@enduml']
 (output / 'SAD-ClassDiagram.puml').write_text('\n'.join(lines) + '\n')
 
-sql = (root / 'backend/src/main/resources/db/migration/V1__initial_schema.sql').read_text()
+migrations = sorted((root / 'backend/src/main/resources/db/migration').glob('V*.sql'))
+sql = '\n'.join(migration.read_text() for migration in migrations)
 lines = ['@startuml', '!pragma layout smetana', 'skinparam shadowing false', 'title EatingHalal — PostgreSQL schema from Flyway migration']
 relations = []
 for table, body in re.findall(r'CREATE TABLE (\w+) \((.*?)\);', sql, re.S):

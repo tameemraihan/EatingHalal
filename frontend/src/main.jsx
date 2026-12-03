@@ -85,6 +85,18 @@ function App() {
   const [assessments, setAssessments] = useState(null);
   const [photoOpen, setPhotoOpen] = useState(false);
   const [photo, setPhoto] = useState(null);
+  const [frontPhoto, setFrontPhoto] = useState(null);
+  const [extraPhoto, setExtraPhoto] = useState(null);
+  const [saveRequested, setSaveRequested] = useState(false);
+  const [extraction, setExtraction] = useState(null);
+  const [photoDraft, setPhotoDraft] = useState({
+    productName: "",
+    description: "",
+    manufacturer: "",
+    ingredients: "",
+    manufacturerAddress: "",
+    countryOfOrigin: "",
+  });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -187,6 +199,68 @@ function App() {
       setNotice("Shopping list cleared.");
     });
   }
+  function extractPhoto(event) {
+    event.preventDefault();
+    run(async () => {
+      const body = new FormData();
+      body.append("photo", photo);
+      const result = await request("/api/photos", { method: "POST", body });
+      setExtraction(result);
+      setPhotoDraft({
+        productName: result.productName.value,
+        description: "",
+        manufacturer: result.manufacturer.value,
+        ingredients: result.ingredients.value,
+        manufacturerAddress: result.manufacturerAddress.value,
+        countryOfOrigin: result.countryOfOrigin.value,
+      });
+      setSelected(null);
+      setSaveRequested(false);
+      setFrontPhoto(null);
+      setExtraPhoto(null);
+      setNotice("Packaging text extracted. Review the fields before assessment.");
+    });
+  }
+  function updatePhotoDraft(field, value) {
+    setPhotoDraft((current) => ({ ...current, [field]: value }));
+  }
+  function confirmExtraction(event) {
+    event.preventDefault();
+    run(async () => {
+      const assessment = await request("/api/photos/assess", {
+        method: "POST",
+        ...json({
+          productName: photoDraft.productName,
+          manufacturer: photoDraft.manufacturer,
+          ingredients: photoDraft.ingredients,
+          manufacturerAddress: photoDraft.manufacturerAddress,
+          countryOfOrigin: photoDraft.countryOfOrigin,
+        }),
+      });
+      setSelected(assessment);
+      setSaveRequested(false);
+      setNotice("Assessment complete. Nothing has been saved.");
+    });
+  }
+  function savePhotoProduct(event) {
+    event.preventDefault();
+    run(async () => {
+      const body = new FormData();
+      body.append("productName", photoDraft.productName);
+      body.append("description", photoDraft.description);
+      body.append("manufacturer", photoDraft.manufacturer);
+      body.append("ingredients", photoDraft.ingredients);
+      body.append("manufacturerAddress", photoDraft.manufacturerAddress);
+      body.append("countryOfOrigin", photoDraft.countryOfOrigin);
+      body.append("frontView", frontPhoto);
+      body.append("packagingView", photo);
+      if (extraPhoto) body.append("extraView", extraPhoto);
+      const saved = await request("/api/photos/save", { method: "POST", body });
+      setSelected(saved);
+      setSaveRequested(false);
+      setNotice("Product, assessment and selected images saved.");
+    });
+  }
 
   return (
     <>
@@ -213,8 +287,9 @@ function App() {
           <aside className="demo-note">
             <strong>Classroom demonstration</strong>
             <p>
-              The demo products and verdicts are synthetic. Live verdict
-              generation and OCR are not implemented.
+              The seeded demo products and verdicts are synthetic. Packaging
+              extraction and generated results must be reviewed and are not a
+              halal certification.
             </p>
           </aside>
         )}
@@ -230,21 +305,34 @@ function App() {
         <div className="layout">
           <div>
             <section className="panel">
-              <h2>Search products</h2>
-              <form className="search" onSubmit={doSearch}>
-                <label htmlFor="query">Product name</label>
-                <div className="inline">
-                  <input
-                    id="query"
-                    required
-                    maxLength="100"
-                    placeholder="Try Demo Oat Drink"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                  />
-                  <button disabled={busy}>Search</button>
+              <h2>Find a product</h2>
+              <div className="identification-options">
+                <div>
+                  <h3>Search by product name</h3>
+                  <form className="search" onSubmit={doSearch}>
+                    <label htmlFor="query">Product name</label>
+                    <div className="inline">
+                      <input
+                        id="query"
+                        required
+                        maxLength="100"
+                        placeholder="Try Demo Oat Drink"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                      />
+                      <button disabled={busy}>Search</button>
+                    </div>
+                  </form>
                 </div>
-              </form>
+                <div className="photo-option">
+                  <p className="option-divider">or</p>
+                  <h3>Use a packaging image</h3>
+                  <p className="muted">Select an existing image or take a new photo.</p>
+                  <button className="quiet" onClick={() => setPhotoOpen(true)}>
+                    Use a packaging image
+                  </button>
+                </div>
+              </div>
               {search && (
                 <>
                   <p className="muted">{search.sourceMessage}</p>
@@ -273,24 +361,51 @@ function App() {
                     </ul>
                   )}
                   {search.photoUploadOffered && (
-                    <button
-                      className="quiet"
-                      onClick={() => setPhotoOpen(true)}
-                    >
-                      Upload a packaging photo
-                    </button>
+                    <div className="search-fallback">
+                      <p>Try the packaging-image option instead.</p>
+                      <button
+                        className="quiet"
+                        onClick={() => setPhotoOpen(true)}
+                      >
+                        Upload a packaging photo
+                      </button>
+                    </div>
                   )}
                 </>
               )}
             </section>
             {selected && (
               <section className="panel" aria-label="Assessment details">
-                <p className="eyebrow">Stored assessment</p>
+                <p className="eyebrow">
+                  {selected.persisted
+                    ? "Stored assessment"
+                    : "Temporary assessment — not saved"}
+                </p>
                 <h2>{selected.product.name}</h2>
                 <span className={"verdict " + selected.verdict.toLowerCase()}>
                   {selected.verdict}
                 </span>
                 <p>{selected.justification}</p>
+                {selected.flaggedIngredients?.length > 0 && (
+                  <div>
+                    <h3>Flagged ingredients</h3>
+                    <ul>
+                      {selected.flaggedIngredients.map((flag, index) => (
+                        <li key={flag.evidence + index}>
+                          <strong>{flag.ingredient}</strong> — {flag.classification.toLowerCase()}
+                          <br />
+                          <span className="muted">Evidence: “{flag.evidence}”</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {selected.confidence > 0 && (
+                  <p className="muted">
+                    Model confidence: {Math.round(selected.confidence * 100)}%
+                  </p>
+                )}
+                {selected.limitations && <p className="muted">{selected.limitations}</p>}
                 <p className="muted">
                   Evidence source: {selected.product.source}. Assessed{" "}
                   {new Date(selected.assessedAt).toLocaleDateString()}.
@@ -308,6 +423,7 @@ function App() {
                   <button
                     disabled={
                       busy ||
+                      !selected.persisted ||
                       !session?.username ||
                       selected.verdict !== "Halal" ||
                       entries.some(
@@ -322,36 +438,185 @@ function App() {
                 {!session?.username && (
                   <p className="muted">Sign in to save products.</p>
                 )}
+                {!selected.persisted && (
+                  <div className="save-product">
+                    <p>
+                      This assessment and its extracted data will be discarded unless
+                      you explicitly save the product.
+                    </p>
+                    {!saveRequested ? (
+                      <button
+                        className="quiet"
+                        disabled={busy}
+                        onClick={() => setSaveRequested(true)}
+                      >
+                        Save this product to the database
+                      </button>
+                    ) : (
+                      <form className="extraction" onSubmit={savePhotoProduct}>
+                        <h3>Save product</h3>
+                        <p className="muted">
+                          Saving requires a product name, description, front view and
+                          packaging-information view. A third extra view is optional.
+                        </p>
+                        <label>
+                          Product name
+                          <input
+                            required
+                            maxLength="300"
+                            value={photoDraft.productName}
+                            onChange={(e) =>
+                              updatePhotoDraft("productName", e.target.value)
+                            }
+                          />
+                        </label>
+                        <label>
+                          Product description
+                          <textarea
+                            required
+                            maxLength="300"
+                            rows="3"
+                            value={photoDraft.description}
+                            onChange={(e) =>
+                              updatePhotoDraft("description", e.target.value)
+                            }
+                          />
+                        </label>
+                        <label>
+                          Product front view
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            required
+                            onChange={(e) => setFrontPhoto(e.target.files[0])}
+                          />
+                        </label>
+                        <p className="muted">
+                          Packaging-information view: {photo?.name || "not selected"}
+                        </p>
+                        <label>
+                          Extra product view (optional)
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            onChange={(e) => setExtraPhoto(e.target.files[0])}
+                          />
+                        </label>
+                        <button
+                          disabled={
+                            busy ||
+                            !session?.username ||
+                            !frontPhoto ||
+                            !photo
+                          }
+                        >
+                          Save product and images
+                        </button>
+                        {!session?.username && (
+                          <p className="muted">Sign in before saving to the database.</p>
+                        )}
+                      </form>
+                    )}
+                  </div>
+                )}
               </section>
             )}
             {photoOpen && (
               <section className="panel">
                 <h2>Packaging photo</h2>
                 <p>
-                  OCR processing is not available yet. Uploads will not produce
-                  an assessment.
+                  Choose a JPEG, PNG or WebP image from your gallery or camera.
+                  HEIC images are not supported. The original image and result are
+                  not stored unless you later choose the explicit save option.
                 </p>
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    run(async () => {
-                      const body = new FormData();
-                      body.append("photo", photo);
-                      await request("/api/photos", { method: "POST", body });
-                    });
-                  }}
-                >
+                <form onSubmit={extractPhoto}>
                   <label>
                     Packaging image
                     <input
                       type="file"
                       accept="image/jpeg,image/png,image/webp"
                       required
-                      onChange={(e) => setPhoto(e.target.files[0])}
+                      onChange={(e) => {
+                        setPhoto(e.target.files[0]);
+                        setExtraction(null);
+                        setSelected(null);
+                        setSaveRequested(false);
+                      }}
                     />
                   </label>
-                  <button disabled={busy || !photo}>Check availability</button>
+                  <button disabled={busy || !photo}>Extract product details</button>
                 </form>
+                {extraction && (
+                  <form className="extraction" onSubmit={confirmExtraction}>
+                    <h3>Review extracted information</h3>
+                    {extraction.missingFields.length > 0 && (
+                      <p className="error">
+                        Ingredients are required before assessment. Review or enter them
+                        from the packaging.
+                      </p>
+                    )}
+                    <label>
+                      Product name (optional)
+                      <input
+                        maxLength="300"
+                        value={photoDraft.productName}
+                        onChange={(e) => updatePhotoDraft("productName", e.target.value)}
+                      />
+                    </label>
+                    <label>
+                      Manufacturer (optional)
+                      <input
+                        maxLength="300"
+                        value={photoDraft.manufacturer}
+                        onChange={(e) => updatePhotoDraft("manufacturer", e.target.value)}
+                      />
+                    </label>
+                    <label>
+                      Manufacturer address (optional)
+                      <input
+                        maxLength="500"
+                        value={photoDraft.manufacturerAddress}
+                        onChange={(e) =>
+                          updatePhotoDraft("manufacturerAddress", e.target.value)
+                        }
+                      />
+                    </label>
+                    <label>
+                      Country of origin (optional)
+                      <input
+                        maxLength="100"
+                        value={photoDraft.countryOfOrigin}
+                        onChange={(e) =>
+                          updatePhotoDraft("countryOfOrigin", e.target.value)
+                        }
+                      />
+                    </label>
+                    <label>
+                      Ingredients
+                      <textarea
+                        required
+                        maxLength="10000"
+                        rows="5"
+                        value={photoDraft.ingredients}
+                        onChange={(e) => updatePhotoDraft("ingredients", e.target.value)}
+                      />
+                    </label>
+                    <details>
+                      <summary>Recognised text and confidence</summary>
+                      <pre>{extraction.rawText}</pre>
+                      <p className="muted">
+                        Ingredient confidence:{" "}
+                        {Math.round(extraction.ingredients.confidence * 100)}%
+                      </p>
+                      {extraction.uncertainFragments?.length > 0 && (
+                        <p className="muted">
+                          Uncertain OCR fragments: {extraction.uncertainFragments.join(" · ")}
+                        </p>
+                      )}
+                    </details>
+                    <button disabled={busy}>Confirm and assess product</button>
+                  </form>
+                )}
               </section>
             )}
           </div>
