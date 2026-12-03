@@ -6,15 +6,32 @@ import com.eatinghalal.integration.LanguageModelClient.Operation;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 
 @TestConfiguration
 public class TestOcrConfiguration {
+  public static final AtomicReference<List<OcrClient.TextLine>> OCR_LINES =
+      new AtomicReference<>(defaultOcrLines());
+
+  public static void resetOcrLines() {
+    OCR_LINES.set(defaultOcrLines());
+  }
+
+  private static List<OcrClient.TextLine> defaultOcrLines() {
+    return List.of(
+        new OcrClient.TextLine("Example Oat Biscuits", 0.96),
+        new OcrClient.TextLine("Ingredients: oats, sugar, sunflower oil", 0.95),
+        new OcrClient.TextLine("Manufacturer: Example Foods GmbH", 0.94),
+        new OcrClient.TextLine("Example Street 1, Berlin", 0.92),
+        new OcrClient.TextLine("Country of origin: Germany", 0.95));
+  }
+
   @Bean
   OcrClient controlledOcrClient() {
-    return (image, extension) -> TestEnvironment.OCR_LINES.get();
+    return (image, extension) -> OCR_LINES.get();
   }
 
   @Bean
