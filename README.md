@@ -11,6 +11,7 @@ A web application that helps users determine whether packaged food products comp
 | [`docs/assets/images/`](docs/assets/images/) | Rendered diagram images (PNG) |
 | [`docs/assets/plantuml-code/`](docs/assets/plantuml-code/) | PlantUML diagram sources |
 | [`backend/`](backend/) | Java Spring Boot backend |
+| [`frontend/`](frontend/) | React client and browser checks |
 | [`backend/src/test/resources/features/`](backend/src/test/resources/features/) | Cucumber feature files |
 
 ## Project Documentation
@@ -18,6 +19,7 @@ A web application that helps users determine whether packaged food products comp
 - [Software Architecture Document](docs/architecture/SoftwareArchitectureDocument.md)
 - [Data responsibilities](docs/architecture/DataStewardship.md)
 - [Setup and running the local demo](docs/setup/local-demo.md)
+- [Frontend design and review notes](docs/ui/README.md)
 - [Weekly submissions](docs/submissions/README.md)
 
 ## Implementation Status
@@ -27,7 +29,7 @@ The application implements product search, local CPU-based packaging OCR for JPE
 ## Technology Stack
 
 - **Backend:** Java 17, Spring Boot, PostgreSQL
-- **Frontend:** ReactJS
+- **Frontend:** React, Vite, Material UI (default theme)
 - **Testing:** Cucumber, JUnit, RestAssured
 - **Local database setup:** Docker Compose or native PostgreSQL helper
 - **CI/CD:** Travis CI planned; no pipeline implemented
