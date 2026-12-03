@@ -41,6 +41,22 @@ sh scripts/run-local-demo.sh
 
 Open http://127.0.0.1:8080. See the [guide](docs/setup/local-demo.md) for prerequisites, isolated tests, PostgreSQL persistence, local accounts and provider settings.
 
+## Test Against Docker PostgreSQL
+
+Run the persistent-safe Cucumber checks against the application database. These scenarios fingerprint all application tables and fail if any stored row changes:
+
+~~~sh
+sh scripts/run-persistent-cucumber.sh
+~~~
+
+Run the complete reset-capable acceptance suite against the separate `eatinghalal_test` database:
+
+~~~sh
+sh scripts/run-resetting-cucumber.sh
+~~~
+
+The reset runner requires explicit permission and refuses any external database whose actual PostgreSQL name does not end in `_test`. See the [local setup guide](docs/setup/local-demo.md) for details.
+
 ## Links
 
 - [EatingHalal Blog](https://eatinghalal2.wordpress.com)

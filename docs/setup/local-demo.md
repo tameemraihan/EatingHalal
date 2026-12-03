@@ -73,7 +73,21 @@ cd backend
 ./mvnw clean test
 ~~~
 
-This starts an isolated real PostgreSQL server, calls HTTP endpoints and writes target/cucumber-report.html, target/cucumber-report.json and Surefire reports. All 28 use-case scenarios execute. A separate CPU-model smoke test verifies RapidOCR, while the use-case scenarios use controlled OCR and language-model output so JSON validation and error cases remain repeatable without API cost. The frontend browser test exercises temporary image assessment and explicit product persistence against the configured OpenAI models.
+This starts an isolated real PostgreSQL server, calls HTTP endpoints and writes `target/cucumber-reset-report.html`, `target/cucumber-reset-report.json` and Surefire reports. All 28 use-case scenarios execute. A separate CPU-model smoke test verifies RapidOCR, while the use-case scenarios use controlled OCR and language-model output so JSON validation and error cases remain repeatable without API cost. The frontend browser test exercises temporary image assessment and explicit product persistence against the configured OpenAI models.
+
+Two Docker PostgreSQL Cucumber variants are also available. The persistent-safe suite connects to the `eatinghalal` database, applies any pending additive Flyway schema migrations, disables external product imports, and fingerprints every application table before and after each scenario. It performs only read-only or temporary processing and fails if any stored row changes:
+
+~~~sh
+sh scripts/run-persistent-cucumber.sh
+~~~
+
+The resetting suite runs all 28 acceptance scenarios against a separate `eatinghalal_test` database in the same Docker PostgreSQL server:
+
+~~~sh
+sh scripts/run-resetting-cucumber.sh
+~~~
+
+The resetting suite requires explicit reset permission, verifies PostgreSQL's actual connected database name and refuses any external database whose name does not end in `_test`. It never resets the persistent `eatinghalal` database. The script creates `eatinghalal_test` when it does not already exist.
 
 With the integrated demo running:
 

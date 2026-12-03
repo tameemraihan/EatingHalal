@@ -9,7 +9,8 @@ import org.junit.platform.suite.api.Suite;
 
 @ConfigurationParameter(
     key = "cucumber.plugin",
-    value = "pretty,html:target/cucumber-report.html,json:target/cucumber-report.json")
+    value =
+        "pretty,html:target/cucumber-reset-report.html,json:target/cucumber-reset-report.json")
 @Suite
 @IncludeEngines("cucumber")
 @SelectClasspathResource("features")
