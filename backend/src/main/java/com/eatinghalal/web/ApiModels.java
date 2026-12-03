@@ -57,7 +57,8 @@ public final class ApiModels {
       int version,
       String evaluatorVersion,
       Instant assessedAt,
-      boolean persisted) {
+      boolean persisted,
+      String formattedIngredients) {
     public static AssessmentView from(HalalAssessment assessment, ObjectMapper json) {
       HalalDecision decision;
       try {
@@ -69,7 +70,8 @@ public final class ApiModels {
                 assessment.justification,
                 List.of(),
                 0,
-                "This stored assessment does not include structured model metadata.");
+                "This stored assessment does not include structured model metadata.",
+                null);
       }
       return new AssessmentView(
           assessment.id,
@@ -82,7 +84,10 @@ public final class ApiModels {
           assessment.version,
           assessment.evaluatorVersion,
           assessment.assessedAt,
-          true);
+          true,
+          decision.formattedIngredients() == null || decision.formattedIngredients().isBlank()
+              ? assessment.product.ingredients
+              : decision.formattedIngredients());
     }
 
     public static AssessmentView ephemeral(
@@ -116,7 +121,8 @@ public final class ApiModels {
           0,
           LanguageModelPipeline.ASSESSMENT_VERSION,
           Instant.now(),
-          false);
+          false,
+          decision.formattedIngredients());
     }
   }
 
@@ -143,7 +149,8 @@ public final class ApiModels {
       String rawText,
       List<String> missingFields,
       List<String> uncertainFragments,
-      boolean requiresConfirmation) {}
+      boolean requiresConfirmation,
+      String formattedText) {}
 
   public record PhotoConfirmation(
       @Size(max = 300) String productName,

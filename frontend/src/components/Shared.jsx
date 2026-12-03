@@ -1,0 +1,116 @@
+import React, { useEffect, useRef, useState } from "react";
+import { Avatar, Box, Button, Paper, Stack, Typography } from "@mui/material";
+import Inventory2Outlined from "@mui/icons-material/Inventory2Outlined";
+import UploadFileOutlined from "@mui/icons-material/UploadFileOutlined";
+import CheckCircleOutlined from "@mui/icons-material/CheckCircleOutlined";
+export function PageTitle({ title, copy, action }) {
+  return (
+    <Stack
+      direction={{ xs: "column", sm: "row" }}
+      justifyContent="space-between"
+      alignItems={{ sm: "center" }}
+      spacing={2}
+      mb={3}
+    >
+      <Box>
+        <Typography variant="h4" component="h1" gutterBottom>
+          {title}
+        </Typography>
+        {copy && <Typography color="text.secondary">{copy}</Typography>}
+      </Box>
+      {action}
+    </Stack>
+  );
+}
+export function ProductAvatar() {
+  return (
+    <Avatar
+      variant="rounded"
+      sx={{
+        bgcolor: "grey.100",
+        color: "text.secondary",
+        width: 56,
+        height: 56,
+      }}
+    >
+      <Inventory2Outlined />
+    </Avatar>
+  );
+}
+export function useImageUrl(file) {
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    if (!file) {
+      setUrl("");
+      return;
+    }
+    const next = URL.createObjectURL(file);
+    setUrl(next);
+    return () => URL.revokeObjectURL(next);
+  }, [file]);
+  return url;
+}
+export function ImageInput({
+  title,
+  description,
+  file,
+  onChange,
+  required = false,
+  busy = false,
+}) {
+  const input = useRef(null);
+  return (
+    <Paper
+      variant="outlined"
+      sx={{ p: 2.5, textAlign: "center", bgcolor: "grey.50" }}
+    >
+      {file ? (
+        <CheckCircleOutlined color="success" />
+      ) : (
+        <UploadFileOutlined color="action" />
+      )}
+      <Typography variant="subtitle2" mt={1}>
+        {title}
+        {required ? " *" : ""}
+      </Typography>
+      <Typography
+        variant="body2"
+        color="text.secondary"
+        mt={0.5}
+        mb={1.5}
+        sx={{ overflowWrap: "anywhere" }}
+      >
+        {file ? file.name : description}
+      </Typography>
+      <Button
+        variant="outlined"
+        size="small"
+        disabled={busy}
+        aria-label={(file ? "Replace " : "Choose ") + title.toLowerCase()}
+        onClick={() => input.current?.click()}
+      >
+        {file ? "Replace image" : "Choose image"}
+      </Button>
+      <input
+        ref={input}
+        aria-label={title}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        disabled={busy}
+        tabIndex={-1}
+        onChange={(e) => {
+          const chosen = e.target.files?.[0];
+          if (chosen) onChange(chosen);
+          e.target.value = "";
+        }}
+        style={{
+          position: "absolute",
+          width: 1,
+          height: 1,
+          overflow: "hidden",
+          clipPath: "inset(50%)",
+        }}
+      />
+    </Paper>
+  );
+}
