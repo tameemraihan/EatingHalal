@@ -1,0 +1,186 @@
+name: Check and deploy
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: Frontend lint, tests and build
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm --prefix frontend ci --no-audit --no-fund
+      - run: npm --prefix frontend audit --audit-level=high
+      - run: npm --prefix frontend run lint
+      - run: npm --prefix frontend run test:coverage
+      - run: npm --prefix frontend run build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frontend-coverage
+          path: frontend/coverage/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-build
+          path: frontend/dist/
+
+  backend:
+    name: Backend compile, tests and package
+    needs: frontend
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - name: PostgreSQL native library
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libpq5
+      - name: Include the checked frontend in the application
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-build
+          path: backend/src/main/resources/static/
+      - name: Verify backend with isolated real PostgreSQL
+        working-directory: backend
+        run: ./mvnw --batch-mode --no-transfer-progress verify
+      - name: Prepare the compiled release
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          jars=(backend/target/*.jar)
+          [[ ${#jars[@]} == 1 ]]
+          mkdir -p release
+          cp "${jars[0]}" release/application.jar
+          printf '%s\n' "$GITHUB_SHA" > release/COMMIT
+          (cd release && sha256sum application.jar > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: application-release
+          path: release/
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-test-reports
+          path: |
+            backend/target/surefire-reports/
+            backend/target/cucumber-reset-report.html
+            backend/target/cucumber-reset-report.json
+          if-no-files-found: ignore
+
+  deployment-script:
+    name: Deployment script checks
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash -n deploy/activate-release.sh
+      - run: python3 scripts/tests/test_deployment.py
+
+  deploy:
+    name: Deploy approved main commit
+    needs: [frontend, backend, deployment-script]
+    # Enable only after server setup, manual deployment and CI have been verified.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    environment: production
+    concurrency:
+      group: eatinghalal-production-deployment
+      cancel-in-progress: false
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_SSH_PRIVATE_KEY: ${{ secrets.DEPLOY_SSH_PRIVATE_KEY }}
+      DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+    steps:
+      - name: Refuse a superseded main commit
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data } = await github.rest.git.getRef({
+              owner: context.repo.owner, repo: context.repo.repo, ref: 'heads/main'
+            });
+            if (data.object.sha !== context.sha) {
+              core.setFailed('This checked commit has been superseded on main.');
+            }
+      - name: Download this run's compiled release
+        uses: actions/download-artifact@v4
+        with:
+          name: application-release
+          path: release/
+      - name: Validate the compiled release
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$(cat release/COMMIT)" == "$GITHUB_SHA" ]]
+          (cd release && sha256sum --check SHA256SUMS)
+      - name: Validate deployment settings
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in DEPLOY_HOST DEPLOY_USER DEPLOY_SSH_PRIVATE_KEY DEPLOY_KNOWN_HOSTS DEPLOY_PATH; do
+            if [[ -z "${!name}" ]]; then
+              echo "Missing deployment setting: $name" >&2
+              exit 1
+            fi
+          done
+          [[ "$DEPLOY_HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]]
+          [[ "$DEPLOY_USER" =~ ^[a-zA-Z_][a-zA-Z0-9_-]*$ ]]
+          [[ "$DEPLOY_PATH" =~ ^/[a-zA-Z0-9_/-]+$ ]]
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+      - name: Install SSH credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_SSH_PRIVATE_KEY" > "$HOME/.ssh/deploy_key"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+      - name: Transfer the compiled release over SSH
+        shell: bash
+        run: |
+          set -euo pipefail
+          ssh -T -i "$HOME/.ssh/deploy_key" \
+            -o BatchMode=yes -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes -o ConnectTimeout=15 \
+            "$DEPLOY_USER@$DEPLOY_HOST" \
+            "mkdir -p '$DEPLOY_PATH/incoming/$GITHUB_SHA'"
+          scp -i "$HOME/.ssh/deploy_key" \
+            -o BatchMode=yes -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes -o ConnectTimeout=15 \
+            release/application.jar release/COMMIT release/SHA256SUMS \
+            "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/incoming/$GITHUB_SHA/"
+      - name: Activate the uploaded release
+        shell: bash
+        run: |
+          set -euo pipefail
+          ssh -T -i "$HOME/.ssh/deploy_key" \
+            -o BatchMode=yes -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes -o ConnectTimeout=15 \
+            "$DEPLOY_USER@$DEPLOY_HOST" \
+            "sudo -n /usr/local/lib/eatinghalal/activate-release '$DEPLOY_PATH' '$GITHUB_SHA'"
+      - name: Remove SSH credentials
+        if: always()
+        shell: bash
+        run: rm -f "$HOME/.ssh/deploy_key"
