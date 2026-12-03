@@ -19,12 +19,14 @@ A web application that helps users determine whether packaged food products comp
 - [Software Architecture Document](docs/architecture/SoftwareArchitectureDocument.md)
 - [Data responsibilities](docs/architecture/DataStewardship.md)
 - [Setup and running the local demo](docs/setup/local-demo.md)
+- [GitHub Actions checks and deployment setup](docs/setup/github-actions.md)
+- [Deployment folder: artifact flow and complete server instructions](deploy/README.md)
 - [Frontend design and review notes](docs/ui/README.md)
 - [Weekly submissions](docs/submissions/README.md)
 
 ## Implementation Status
 
-The application implements product search, local CPU-based packaging OCR for JPEG, PNG and WebP images, OpenAI-powered structuring and halal screening with validated JSON, reviewed product data, personal shopping-list CRUD and admin review. Image-derived assessments are temporary by default and write nothing to the database. A signed-in user may explicitly save a product by providing its name, description, front view and packaging-information view; a third extra view is optional. Only explicitly saved submissions retain their product data, assessment and selected images. Images are never sent to OpenAI. Generated results are best-shot screenings rather than halal certifications. Public hosting and CI/CD are not configured.
+The application implements product search, local CPU-based packaging OCR for JPEG, PNG and WebP images, OpenAI-powered structuring and halal screening with validated JSON, reviewed product data, personal shopping-list CRUD and admin review. Image-derived assessments are temporary by default and write nothing to the database. A signed-in user may explicitly save a product by providing its name, description, front view and packaging-information view; a third extra view is optional. Only explicitly saved submissions retain their product data, assessment and selected images. Images are never sent to OpenAI. Generated results are best-shot screenings rather than halal certifications. A manual classroom VM deployment is documented. GitHub Actions checks and gated deployment are prepared; activation and hosted verification remain outstanding.
 
 ## Technology Stack
 
@@ -32,7 +34,7 @@ The application implements product search, local CPU-based packaging OCR for JPE
 - **Frontend:** React, Vite, Material UI (default theme)
 - **Testing:** Cucumber, JUnit, RestAssured
 - **Local database setup:** Docker Compose or native PostgreSQL helper
-- **CI/CD:** Travis CI planned; no pipeline implemented
+- **CI/CD:** GitHub Actions checks and gated deployment prepared; hosted execution and server deployment awaiting configuration and verification
 - **Project management:** YouTrack
 
 ## Run Locally
