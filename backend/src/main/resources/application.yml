@@ -19,7 +19,7 @@ eatinghalal:
   llm:
     base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
     api-key: ${OPENAI_API_KEY:}
-    structuring-model: ${OPENAI_STRUCTURE_MODEL:gpt-4o-mini}
+    structuring-model: ${OPENAI_STRUCTURE_MODEL:gpt-4.1-mini}
     assessment-model: ${OPENAI_ASSESSMENT_MODEL:gpt-4.1-mini}
     timeout-seconds: ${OPENAI_TIMEOUT_SECONDS:60}
   open-food-facts:

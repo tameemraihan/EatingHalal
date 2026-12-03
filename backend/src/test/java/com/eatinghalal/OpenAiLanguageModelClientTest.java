@@ -35,6 +35,7 @@ class OpenAiLanguageModelClientTest {
                       "choices",
                       new Object[] {
                         Map.of(
+                            "finish_reason", requestBody.get().contains("truncate-test") ? "length" : "stop",
                             "message",
                             Map.of("content", "{\"ingredients\":\"oats\"}"))
                       }));
@@ -65,6 +66,7 @@ class OpenAiLanguageModelClientTest {
       assertEquals("Bearer test-key", authorization.get());
       JsonNode request = json.readTree(requestBody.get());
       assertEquals("gpt-structure-test", request.path("model").asText());
+      assertEquals(8192, request.path("max_completion_tokens").asInt());
       assertEquals("json_schema", request.at("/response_format/type").asText());
       assertEquals(true, request.at("/response_format/json_schema/strict").asBoolean());
       assertEquals(schema, request.at("/response_format/json_schema/schema"));
@@ -72,6 +74,9 @@ class OpenAiLanguageModelClientTest {
       client.generate(Operation.ASSESS_HALAL, "system", "user", schema);
       JsonNode assessmentRequest = json.readTree(requestBody.get());
       assertEquals("gpt-assessment-test", assessmentRequest.path("model").asText());
+      assertEquals(8192, assessmentRequest.path("max_completion_tokens").asInt());
+      assertThrows(LanguageModelUnavailableException.class,
+          () -> client.generate(Operation.STRUCTURE_PACKAGING, "system", "truncate-test", schema));
     } finally {
       server.stop(0);
     }
