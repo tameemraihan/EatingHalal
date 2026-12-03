@@ -10,7 +10,7 @@ Supply the API key only as an environment variable before starting the demo:
 export OPENAI_API_KEY=your-api-key
 ~~~
 
-The backend defaults to `https://api.openai.com/v1`, using `gpt-4o-mini` for OCR structuring and `gpt-4.1-mini` for the halal assessment. Override them with `OPENAI_BASE_URL`, `OPENAI_STRUCTURE_MODEL` and `OPENAI_ASSESSMENT_MODEL`. The startup script automatically loads the repository-root `.env` file when present. Images are never sent to OpenAI. Assessment-only images and derived data are discarded; an authenticated explicit save stores the front, packaging-information and optional extra images in PostgreSQL. Positioned OCR text is sent for structuring, and user-reviewed product data is sent for assessment. Never commit the API key; `.env` is ignored by Git. A ChatGPT subscription does not include API credit, which is billed separately.
+The backend defaults to `https://api.openai.com/v1`, using `gpt-4.1-mini` for both OCR structuring and the halal assessment. Override them with `OPENAI_BASE_URL`, `OPENAI_STRUCTURE_MODEL` and `OPENAI_ASSESSMENT_MODEL`. The startup script automatically loads the repository-root `.env` file when present. Images are never sent to OpenAI. Assessment-only images and derived data are discarded; an authenticated explicit save stores the front, packaging-information and optional extra images in PostgreSQL. Positioned OCR text is sent for structuring, and user-reviewed product data is sent for assessment. Never commit the API key; `.env` is ignored by Git. A ChatGPT subscription does not include API credit, which is billed separately.
 
 ## Start without Docker
 
