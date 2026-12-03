@@ -35,11 +35,14 @@ public class SecurityConfiguration {
     http.csrf(csrf -> csrf.csrfTokenRepository(new HttpSessionCsrfTokenRepository()))
         .authorizeHttpRequests(
             auth ->
-                auth.requestMatchers(
+                auth.requestMatchers("/api/photos/save")
+                    .authenticated()
+                    .requestMatchers(
                         "/api/session",
                         "/api/products",
                         "/api/products/**",
                         "/api/photos",
+                        "/api/photos/**",
                         "/",
                         "/index.html",
                         "/assets/**",

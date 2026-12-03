@@ -28,6 +28,9 @@ public class HalalAssessment {
   @Column(name = "evaluator_version", nullable = false)
   public String evaluatorVersion;
 
+  @Column(name = "model_output", nullable = false, columnDefinition = "text")
+  public String modelOutput;
+
   @Column(name = "assessed_at", nullable = false)
   public Instant assessedAt;
 
@@ -40,6 +43,17 @@ public class HalalAssessment {
       String justification,
       String inputSnapshot,
       String evaluatorVersion) {
+    this(product, version, verdict, justification, inputSnapshot, evaluatorVersion, "");
+  }
+
+  public HalalAssessment(
+      Product product,
+      int version,
+      String verdict,
+      String justification,
+      String inputSnapshot,
+      String evaluatorVersion,
+      String modelOutput) {
     this.id = UUID.randomUUID();
     this.product = product;
     this.version = version;
@@ -47,6 +61,7 @@ public class HalalAssessment {
     this.justification = justification;
     this.inputSnapshot = inputSnapshot;
     this.evaluatorVersion = evaluatorVersion;
+    this.modelOutput = modelOutput;
     this.assessedAt = Instant.now();
   }
 }

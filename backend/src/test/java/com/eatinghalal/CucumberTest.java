@@ -7,7 +7,6 @@ import org.junit.platform.suite.api.IncludeEngines;
 import org.junit.platform.suite.api.SelectClasspathResource;
 import org.junit.platform.suite.api.Suite;
 
-@ConfigurationParameter(key = "cucumber.filter.tags", value = "not @pending_implementation")
 @ConfigurationParameter(
     key = "cucumber.plugin",
     value = "pretty,html:target/cucumber-report.html,json:target/cucumber-report.json")
