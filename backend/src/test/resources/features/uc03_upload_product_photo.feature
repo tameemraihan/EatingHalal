@@ -1,5 +1,5 @@
 # Product examples and verdicts below are synthetic test fixtures, not real certifications.
-@uc03 @pending_implementation
+@uc03
 Feature: Upload a product packaging photo
   As a user
   I want to upload a photo of packaged food
@@ -7,7 +7,7 @@ Feature: Upload a product packaging photo
 
   Background:
     Given the EatingHalal application is available
-    And the OCR and OCR/LLM services are available
+    And the OCR engine is available
 
   Scenario: Extract canonical product data from a valid photo
     Given the user has a valid product packaging image with readable information
@@ -30,8 +30,18 @@ Feature: Upload a product packaging photo
     Then the system informs the user that the photo cannot be read reliably
     And the system asks the user to upload another product photo
 
-  Scenario: Identify missing essential product information
-    Given the user has uploaded a readable product packaging image with incomplete information
+  Scenario: Continue when optional product details are missing
+    Given the user has uploaded a readable product packaging image with ingredients only
     When the system structures the extracted product information
-    Then the system informs the user which essential product information could not be identified
-    And the system asks the user to upload a clearer or more complete photo
+    Then the system treats the ingredients as sufficient required information
+    And the system permits assessment without other product details
+
+  Scenario: Save a complete image-derived product only on explicit request
+    Given the user is signed in to save a product
+    When the user explicitly saves a complete image product submission
+    Then the system persists the product, assessment and required product images
+
+  Scenario: Reject an incomplete explicit save without retaining data
+    Given the user is signed in to save a product
+    When the user attempts to save an incomplete image product submission
+    Then the system rejects the save and stores no image-derived product data

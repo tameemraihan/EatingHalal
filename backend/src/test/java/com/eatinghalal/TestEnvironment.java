@@ -1,10 +1,12 @@
 package com.eatinghalal;
 
+import com.eatinghalal.integration.OcrClient.TextLine;
 import com.sun.net.httpserver.HttpServer;
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.List;
 
 public final class TestEnvironment {
   public static final EmbeddedPostgres DATABASE;
@@ -12,6 +14,14 @@ public final class TestEnvironment {
   public static final AtomicReference<String> PROVIDER_RESPONSE =
       new AtomicReference<>("{\"products\":[]}");
   public static final AtomicReference<String> LAST_USER_AGENT = new AtomicReference<>("");
+  public static final AtomicReference<List<TextLine>> OCR_LINES =
+      new AtomicReference<>(
+          List.of(
+              new TextLine("Example Oat Biscuits", 0.96),
+              new TextLine("Ingredients: oats, sugar, sunflower oil", 0.95),
+              new TextLine("Manufacturer: Example Foods GmbH", 0.94),
+              new TextLine("Example Street 1, Berlin", 0.92),
+              new TextLine("Country of origin: Germany", 0.95)));
 
   static {
     try {
