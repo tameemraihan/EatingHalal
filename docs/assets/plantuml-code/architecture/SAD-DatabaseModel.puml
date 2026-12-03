@@ -37,9 +37,17 @@ entity shopping_list_entry {
   * quantity: INTEGER
   * added_at: TIMESTAMP WITH TIME ZONE
 }
+entity product_image {
+  * id: UUID <<PK>>
+  * product_id: UUID <<FK>>
+  * role: VARCHAR(20)
+  * content_type: VARCHAR(40)
+  * created_at: TIMESTAMP WITH TIME ZONE
+}
 product ||--o{ halal_assessment : product_id
 user_account ||--o{ shopping_list_entry : owner_id
 product ||--o{ shopping_list_entry : product_id
+product ||--o{ product_image : product_id
 note bottom
 Unique: username; barcode; (product_id, version); (owner_id, product_id).
 Quantity: 1..999. No cascading delete of shared products or assessments.

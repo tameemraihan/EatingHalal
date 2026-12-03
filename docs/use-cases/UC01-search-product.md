@@ -18,7 +18,7 @@
 - [6. Extension Points](#6-extension-points)
   - [6.1 Product Search Completed](#61-product-search-completed)
 
-> Implementation status: Implemented: local-first search and optional external fallback. Packaging-panel navigation exists; its Cucumber scenario remains pending and browser-tested separately. See [the project README](../../README.md#implementation-status).
+> Implementation status: Implemented: local-first search, optional external fallback, and navigation to packaging-image extraction. See [the project README](../../README.md#implementation-status).
 
 ## 1. Brief Description
 
@@ -70,7 +70,7 @@ Under normal load, the system should return product search results within 3 seco
 
 ### 3.3 Usability
 
-The product-search and search-results screens shall be understandable without prior training. The user shall be able to refine a search after no matching product is found.
+The initial product-identification screen shall visibly offer both search by product name and [Upload Product Packaging Photo (UC03)](UC03-upload-product-photo.md). The photo option shall be offered again after no matching product is found, and the user shall be able to refine the search.
 
 ### 3.4 Interfaces and Availability
 
