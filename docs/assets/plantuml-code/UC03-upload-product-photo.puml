@@ -1,4 +1,4 @@
-@startuml UseCase3_Upload_Product_Photo_Activity
+@startuml UC03-upload-product-photo
 
 title Upload Product Packaging Photo
 
@@ -19,7 +19,7 @@ packaging photo;
 :Validate image file;
 
 if (Image valid?) then (yes)
-  |OCR Service|
+  |Local OCR Engine|
   :Run OCR on image;
   :Extract recognised text
   and confidence scores;
@@ -29,19 +29,64 @@ if (Image valid?) then (yes)
   and confidence;
 
   if (Photo readable?) then (yes)
-    |OCR / LLM Service|
-    :Structure extracted product data;
-    note right
-      Certifications
-      Ingredients
-      Manufacturer
-      Country of origin
-    end note
+    |OpenAI|
+    :Structure positioned OCR blocks
+    into the required JSON schema;
 
     |System|
-    :Prepare canonical product data
-    for the assessment pipeline;
-    stop
+    :Validate response shape, required fields
+    and confidence ranges;
+    note right
+      Required: ingredients
+      Optional: product name, manufacturer,
+      address and country of origin
+    end note
+
+    if (Ingredients available?) then (yes)
+      |System|
+      :Prepare best-shot canonical data
+      for the assessment pipeline;
+
+      |User|
+      :Review ingredients and request
+      best-shot assessment;
+
+      |System|
+      :Return temporary assessment;
+      note right
+        No database write by default
+      end note
+
+      |User|
+      if (Explicitly save product?) then (yes)
+        :Sign in;
+        :Provide mandatory name, description,
+        front view and packaging-information view;
+        :Optionally provide an extra view;
+
+        |System|
+        :Validate metadata and images;
+        if (Complete and valid?) then (yes)
+          :Atomically store product, assessment
+          and selected images;
+          stop
+        else (no)
+          :Reject save and retain nothing;
+          detach
+        endif
+      else (no)
+        |System|
+        :Discard temporary image-derived data;
+        stop
+      endif
+    else (no)
+      :Mark ingredients as required;
+
+      |User|
+      :Enter ingredients from packaging
+      or choose another image;
+      detach
+    endif
   else (no)
     :Inform user that the photo
     cannot be read reliably;

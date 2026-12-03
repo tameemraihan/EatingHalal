@@ -22,7 +22,7 @@ A web application that helps users determine whether packaged food products comp
 
 ## Implementation Status
 
-The local application implements stored product/assessment viewing, optional product-data lookup, personal shopping-list CRUD and admin review. OCR and automatic new verdict generation remain unimplemented. Demo results are synthetic and clearly labelled. Public hosting and CI/CD are not configured.
+The application implements product search, local CPU-based packaging OCR for JPEG, PNG and WebP images, OpenAI-powered structuring and halal screening with validated JSON, reviewed product data, personal shopping-list CRUD and admin review. Image-derived assessments are temporary by default and write nothing to the database. A signed-in user may explicitly save a product by providing its name, description, front view and packaging-information view; a third extra view is optional. Only explicitly saved submissions retain their product data, assessment and selected images. Images are never sent to OpenAI. Generated results are best-shot screenings rather than halal certifications. Public hosting and CI/CD are not configured.
 
 ## Technology Stack
 

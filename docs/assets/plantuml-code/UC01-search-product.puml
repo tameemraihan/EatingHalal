@@ -23,7 +23,7 @@ else (no)
   |User|
   :Refine search or open photo panel;
   note right
-    Panel exists; OCR is not implemented.
+    Open packaging image extraction.
   end note
 endif
 stop

@@ -16,14 +16,15 @@ The entity represents the result; services coordinate application work and provi
 | --- | --- | --- |
 | Product name, brand, packaging, ingredients and labels | Imported or synthetic packaged-product evidence. | Public selected fields. Provider statements remain attributable; no authoritative verdict is inferred merely from a label. |
 | Barcode, source URL and retrieval time | Identity, provenance and freshness context. | Stored with imported records. Refresh/freshness policy is still unresolved. |
-| Assessment verdict, rationale, snapshot, evaluator and version | Derived interpretation of a particular input. | Public selected stored result; administrative collection restricted to admins. Exact retention/correction policy remains unresolved. |
-| Account ID, username, password hash and role | Identity and authorization. | Credentials are not API responses; only seeded local accounts are implemented. Production provisioning/account lifecycle is outstanding. |
+| Assessment verdict, rationale, flagged evidence, confidence, limitations, model output, snapshot, evaluator and version | Derived interpretation of a particular reviewed input. | Public selected stored result; administrative collection restricted to admins. Exact retention/correction policy remains unresolved. |
+| Account ID, username, password hash and role | Identity and authorization. | Credentials are not API responses. Demo accounts are local-only; a one-time deployment command creates or promotes an administrator using a BCrypt hash. General account registration, recovery and lifecycle management remain outstanding. |
 | List entry, product, quantity and added time | Personal shopping intentions. | Server-scoped owner access. Deleting an entry does not delete shared evidence. |
-| Uploaded photo | Proposed OCR input. | OCR unavailable; uploaded data is not persisted or forwarded. Real OCR retention/provider rules remain unresolved. |
+| Assessment-only packaging image and derived result | Temporary input and output for extracting ingredients, reviewing evidence and producing a best-shot assessment. | Accepted as JPEG, PNG or WebP and processed locally. Neither the image, product, nor assessment is stored unless the user explicitly chooses the complete save flow. Images are never forwarded to OpenAI. |
+| Explicitly saved product images | Front view, packaging-information view and optional extra view supplied to add an image-derived product to the database. | Requires an authenticated, explicit save with mandatory product name and description. Stored with the product in PostgreSQL; accepted formats are JPEG, PNG and WebP. |
 
 ## Governed derived product
 
-HalalAssessment is the derived product. It references one Product, records a version and retains input snapshot, evaluator identifier, verdict, rationale and time. The current demo fixtures use synthetic evidence and are visibly identified. Automatic generation is not implemented: real criteria, trusted evidence, ambiguity handling, certification verification and accountable review are still required.
+HalalAssessment is the stored derived product. It references one Product and retains the reviewed input snapshot, evaluator identifier, validated model output, verdict, rationale, flagged evidence, confidence, limitations, version and time. Image-derived assessments remain response-only unless the user completes the explicit save flow. The current demo fixtures use synthetic evidence and are visibly identified. Generated results come from a versioned OpenAI prompt and strict response schema. The backend validates output shape, field presence, confidence ranges and verdict/flag consistency, but OCR wording differences do not block a result. Invalid output receives one constrained retry, and a second structural failure is not persisted or shown as a result. Certification verification and accountable expert review remain outside the automated screening.
 
 ## Executable rules
 
