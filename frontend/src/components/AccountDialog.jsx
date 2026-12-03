@@ -26,12 +26,22 @@ export default function AccountDialog({
       open={open}
       maxWidth="xs"
       fullWidth
+      slotProps={{
+        paper: {
+          sx: {
+            m: 2,
+            width: "calc(100% - 32px)",
+            maxHeight: "calc(100dvh - 32px)",
+          },
+        },
+      }}
       onClose={busy ? undefined : onClose}
     >
       <DialogTitle>
         {session?.username ? "Your account" : "Sign in to EatingHalal"}
       </DialogTitle>
       <form
+        style={{ display: "flex", flexDirection: "column", minHeight: 0 }}
         onSubmit={(e) => {
           e.preventDefault();
           onLogin(username, password).then((success) => {
@@ -39,7 +49,13 @@ export default function AccountDialog({
           });
         }}
       >
-        <DialogContent>
+        <DialogContent
+          sx={{
+            p: { xs: 2, sm: 3 },
+            minHeight: 0,
+            overscrollBehavior: "contain",
+          }}
+        >
           {error && (
             <Alert severity="error" sx={{ mb: 2 }}>
               {error}
@@ -84,7 +100,7 @@ export default function AccountDialog({
             </Alert>
           )}
         </DialogContent>
-        <DialogActions sx={{ p: 3 }}>
+        <DialogActions sx={{ p: { xs: 2, sm: 3 }, flexShrink: 0 }}>
           <Button disabled={busy} onClick={onClose}>
             Close
           </Button>

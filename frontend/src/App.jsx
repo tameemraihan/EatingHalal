@@ -12,6 +12,7 @@ import {
   Tabs,
   Toolbar,
   Typography,
+  useMediaQuery,
 } from "@mui/material";
 import PersonOutlined from "@mui/icons-material/PersonOutlined";
 import {
@@ -43,6 +44,9 @@ const readRoute = () =>
     ? location.hash.slice(1)
     : "check";
 export default function App() {
+  const compactNavigation = useMediaQuery((theme) =>
+    theme.breakpoints.down("lg"),
+  );
   const [route, setRoute] = useState(readRoute),
     [session, setSession] = useState(null),
     [entries, setEntries] = useState([]),
@@ -356,7 +360,15 @@ export default function App() {
     (route === "assessment" && !assessment) ||
     (route === "review" && !extraction);
   return (
-    <Box minHeight="100vh" bgcolor="grey.50">
+    <Box
+      bgcolor="grey.50"
+      sx={{
+        minHeight: "100vh",
+        display: "flex",
+        flexDirection: "column",
+        "@supports (min-height: 100dvh)": { minHeight: "100dvh" },
+      }}
+    >
       <Link
         href="#main-content"
         onClick={(event) => {
@@ -394,18 +406,18 @@ export default function App() {
                 cursor: "pointer",
                 fontWeight: 700,
                 fontSize: "1.1rem",
+                minHeight: 44,
+                flexShrink: 0,
               }}
             >
               EatingHalal
             </Typography>
             <Box flex={1} />
-            <Tabs
-              value={tab}
-              sx={{ display: { xs: "none", sm: "block" } }}
-              aria-label="Main navigation"
-            >
-              {tabs}
-            </Tabs>
+            {!compactNavigation && (
+              <Tabs value={tab} aria-label="Main navigation">
+                {tabs}
+              </Tabs>
+            )}
             <Button
               variant="outlined"
               disabled={busy}
@@ -419,7 +431,7 @@ export default function App() {
               <Box
                 component="span"
                 sx={{
-                  maxWidth: { xs: 80, sm: 140 },
+                  maxWidth: { xs: "4rem", sm: "8rem" },
                   overflow: "hidden",
                   textOverflow: "ellipsis",
                   whiteSpace: "nowrap",
@@ -429,14 +441,22 @@ export default function App() {
               </Box>
             </Button>
           </Toolbar>
-          <Tabs
-            value={tab}
-            variant="fullWidth"
-            sx={{ display: { xs: "flex", sm: "none" } }}
-            aria-label="Mobile navigation"
-          >
-            {tabs}
-          </Tabs>
+          {compactNavigation && (
+            <Tabs
+              value={tab}
+              variant="fullWidth"
+              aria-label="Mobile navigation"
+              sx={{
+                "& .MuiTab-root": {
+                  minWidth: 0,
+                  px: { xs: 1, sm: 2 },
+                  flex: 1,
+                },
+              }}
+            >
+              {tabs}
+            </Tabs>
+          )}
         </Container>
       </AppBar>
       {busy && <LinearProgress aria-label="Processing request" />}
@@ -447,7 +467,12 @@ export default function App() {
         ref={main}
         tabIndex={-1}
         aria-busy={busy}
-        sx={{ pt: { xs: 3, md: 5 }, pb: 6, minHeight: "calc(100vh - 142px)" }}
+        sx={{
+          pt: { xs: 3, sm: 4, md: 5 },
+          pb: { xs: 4, md: 6 },
+          flex: 1,
+          minWidth: 0,
+        }}
       >
         {error && !accountOpen && !saveOpen && (
           <Alert
@@ -547,6 +572,7 @@ export default function App() {
         borderColor="divider"
         bgcolor="background.paper"
         py={2}
+        sx={{ pb: "max(16px, env(safe-area-inset-bottom))" }}
       >
         <Container maxWidth="lg">
           <Typography variant="caption" color="text.secondary">

@@ -10,6 +10,7 @@ import {
   IconButton,
   Stack,
   TextField,
+  useMediaQuery,
 } from "@mui/material";
 import { ImageInput } from "./Shared.jsx";
 import Close from "@mui/icons-material/Close";
@@ -24,6 +25,7 @@ export default function SaveProductDialog({
   onSave,
   error,
 }) {
+  const fullScreen = useMediaQuery((theme) => theme.breakpoints.down("sm"));
   const [name, setName] = useState(""),
     [description, setDescription] = useState(""),
     [front, setFront] = useState(null),
@@ -43,6 +45,16 @@ export default function SaveProductDialog({
       open={open}
       fullWidth
       maxWidth="md"
+      fullScreen={fullScreen}
+      slotProps={{
+        paper: {
+          sx: {
+            m: { xs: 0, sm: 2 },
+            maxHeight: { xs: "100dvh", sm: "calc(100dvh - 32px)" },
+            width: { sm: "calc(100% - 32px)" },
+          },
+        },
+      }}
       onClose={busy ? undefined : onClose}
     >
       <DialogTitle sx={{ pr: 7 }}>
@@ -63,13 +75,21 @@ export default function SaveProductDialog({
           flexDirection: "column",
           minHeight: 0,
           overflow: "hidden",
+          flex: 1,
         }}
         onSubmit={(e) => {
           e.preventDefault();
           onSave({ name, description, front, pack, extra });
         }}
       >
-        <DialogContent dividers>
+        <DialogContent
+          dividers
+          sx={{
+            p: { xs: 2, sm: 3 },
+            minHeight: 0,
+            overscrollBehavior: "contain",
+          }}
+        >
           {error && (
             <Alert severity="error" sx={{ mb: 2 }}>
               {error}
@@ -127,7 +147,15 @@ export default function SaveProductDialog({
             />
           </Stack>
         </DialogContent>
-        <DialogActions sx={{ p: 2.5 }}>
+        <DialogActions
+          sx={{
+            p: { xs: 2, sm: 2.5 },
+            pb: "max(16px, env(safe-area-inset-bottom))",
+            flexShrink: 0,
+            gap: 1,
+            "& > :not(style) ~ :not(style)": { ml: 0 },
+          }}
+        >
           <Button disabled={busy} onClick={onClose}>
             Cancel
           </Button>
