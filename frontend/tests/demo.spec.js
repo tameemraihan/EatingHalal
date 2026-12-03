@@ -319,11 +319,13 @@ test("Admin deep link loads after sign-in and navigation moves keyboard focus", 
   await expect(
     page.getByRole("alert").filter({ hasText: "HEIC and HEIF" }),
   ).toBeVisible();
-  for (const width of [320, 390, 1440]) {
+  for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await page.getByRole("tab", { name: "Admin", exact: true }).click();
     await expect(
-      page.getByRole("table", { name: "Stored assessments" }),
+      page.getByRole(width < 1200 ? "list" : "table", {
+        name: "Stored assessments",
+      }),
     ).toBeVisible();
     expect(
       await page.evaluate(
