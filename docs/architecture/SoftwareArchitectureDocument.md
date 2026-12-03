@@ -79,7 +79,7 @@ The services control transactions and map entities to response records. JPA rela
 
 ## 6. Process View
 
-Automated deployment: **not implemented at present**. No Travis CI/CD workflow has been implemented or executed. The local build/start procedure is documented in the [Local Demo Guide](../setup/local-demo.md). Docker Compose configures a persistent PostgreSQL service, but Docker was unavailable during this local verification, so the native PostgreSQL path was exercised instead.
+Automated deployment: **prepared, not yet verified**. The [GitHub Actions workflow](../../.github/workflows/ci-cd.yml) checks frontend lint, dependency advisories, component/API tests and build, plus backend Maven verification with real PostgreSQL. Deployment is disabled until connection settings, systemd services and manual script verification are complete. A main-branch deployment can run only after all checks pass; no hosted workflow or automated deployment has been verified yet. See the [setup and activation guide](../setup/github-actions.md). The local build/start procedure is documented in the [Local Demo Guide](../setup/local-demo.md). Docker Compose configures a persistent PostgreSQL service, but Docker was unavailable during this local verification, so the native PostgreSQL path was exercised instead.
 
 ## 7. Deployment View
 
@@ -89,7 +89,7 @@ Automated deployment: **not implemented at present**. No Travis CI/CD workflow h
 
 The verified demo serves the built React files and REST API from embedded Tomcat on loopback port 8080. The backend calls OpenAI over HTTPS with Structured Outputs, using `gpt-4.1-mini` for both OCR reconstruction and assessment by default. The test/demo helper launches a real PostgreSQL 14.15 server on a random loopback port. Its data directory can be reused across application restarts. The Compose alternative specifies PostgreSQL 16 on loopback port 5432 with a persistent volume; that route was not exercised here. There is no H2/in-memory database substitution.
 
-The current deployment is local. Public hosting is not configured.
+The documented public classroom baseline uses a Google Cloud VM and Compose PostgreSQL. Local verification still uses the native PostgreSQL helper. The workflow builds a combined React/Spring Boot JAR on GitHub-hosted runners and transfers it over SSH to a shared VM runtime. The VM only validates and runs releases; no GitHub CLI or build toolchain is required. The workflow and activation helper are prepared artifacts; server runtime configuration, a successful GitHub run and automated public verification remain outstanding.
 
 ## 8. Implementation View
 

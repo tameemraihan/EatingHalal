@@ -13,8 +13,6 @@ import {
   Box,
   Breadcrumbs,
   Button,
-  Card,
-  CardContent,
   Chip,
   Container,
   CssBaseline,
@@ -90,30 +88,6 @@ const products = [
   },
 ];
 const theme = createTheme(); // Default Material UI palette, typography and component variants.
-const screens = [
-  "check",
-  "results",
-  "assessment",
-  "image",
-  "review",
-  "save",
-  "list",
-  "admin",
-  "account",
-  "empty",
-];
-const names = {
-  check: "Check a product",
-  results: "Search results",
-  assessment: "Assessment",
-  image: "Choose image",
-  review: "Review ingredients",
-  save: "Save product",
-  list: "Shopping list",
-  admin: "Admin review",
-  account: "Sign in",
-  empty: "No results",
-};
 const initial = new URLSearchParams(location.search).get("screen") || "check";
 
 function ProductAvatar() {
