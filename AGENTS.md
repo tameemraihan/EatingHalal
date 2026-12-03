@@ -26,7 +26,7 @@ This file tells AI agents how to work in this repository. When the user names a 
 - Frontend: ReactJS (frontend/)
 - Testing: Cucumber, JUnit, RestAssured
 - Local database: Docker Compose or native PostgreSQL helper
-- CI/CD: Travis CI planned; no pipeline implemented
+- CI/CD: GitHub Actions checks and artifact deployment prepared; hosted execution and server activation not yet verified
 - Project management: YouTrack
 
 **Version control:** Git is the sole version tracker. No manual version numbers, dates, or revision history tables belong in any document.
@@ -227,13 +227,13 @@ Turn the verified manual deployment into a repeatable, reviewed deployment proce
    - Keep the service configuration and VM `.env` file outside Git; document their required values without recording secrets.
 
 2. **Add a versioned deployment script**
-   - Add a clear script under `scripts/` that updates the checked-out repository, builds the React frontend, copies the built assets into the backend static directory, packages the backend, and restarts the systemd service.
+   - Build the combined frontend/backend JAR on GitHub-hosted runners. Add a versioned activation helper under deploy/ that validates the uploaded commit marker and checksum, switches the release and restarts systemd. The VM receives compiled artifacts; it must not fetch or build the repository.
    - The script must fail on errors and must not print secret values.
-   - Validate it manually on the VM before automating it.
+   - Validate the helper manually on the VM with a checked compiled artifact before enabling automated deployment.
 
 3. **Add continuous integration**
    - Add a GitHub Actions workflow that runs on pull requests and pushes.
-   - It must run the backend Maven test suite and build the frontend.
+   - It must lint/test/build the frontend, run backend Maven verify with real PostgreSQL, and package the checked frontend into the backend JAR. Upload the JAR, commit marker and checksum as one application-release artifact.
    - Use the project-supported Java and Node versions; do not replace real PostgreSQL integration tests with mocks.
 
 4. **Add continuous deployment only after CI passes**
@@ -241,11 +241,11 @@ Turn the verified manual deployment into a repeatable, reviewed deployment proce
    - Prefer a dedicated, least-privilege deployment user and SSH key rather than a personal Cloud Console session.
    - Store only connection information in GitHub repository secrets: `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_PRIVATE_KEY`, and a verified `DEPLOY_KNOWN_HOSTS` value.
    - Do not store `DATABASE_PASSWORD` in GitHub. It remains in the VM `.env` file.
-   - The workflow should connect through SSH and invoke the already tested deployment script, rather than duplicating build/deployment commands inline.
+   - The workflow must download the artifact from its own successful run, transfer it by SCP over SSH and invoke the root-owned, manually tested activation helper. Keep builds on GitHub; the VM needs no gh, Git checkout, Node, npm, Maven, JDK or Actions runner.
 
 5. **Verify and document**
    - Confirm that the public application returns HTTP 200 and that the shopping-list CRUD flow works after an automated deployment.
-   - Capture a screenshot of the successful GitHub Actions workflow and a public-browser verification for the blog post.
+   - Record the successful workflow link, deployed commit and HTTP/API results. Use screenshots or browser launches only if the user explicitly requests them.
    - Update `README.md`, the Software Architecture Document, and setup/deployment documentation to distinguish verified capabilities from planned work.
 
 ### Security and publication constraints
@@ -253,6 +253,61 @@ Turn the verified manual deployment into a repeatable, reviewed deployment proce
 - Do not commit `.env`, private keys, passwords, access tokens, external IPs that the team does not intend to publish, or Cloud billing information.
 - Keep PostgreSQL private to the VM. Public access should be limited to the web application port until a reverse proxy, domain and HTTPS are configured.
 - Before publishing implementation changes, present the changed files, validation performed, remaining limitations and planned public-facing URL to the user for review. Commit, push or create a PR only after explicit approval.
+
+---
+
+## Task: Setup GitHub Actions Deployment
+
+Triggered by: "execute task: Setup GitHub Actions Deployment" or "setup gh action to deploy to server"
+
+### Objective and existing artifacts
+
+Complete the prepared configuration so an approved push to the default branch runs the frontend/backend checks and deploys the exact checked commit to the user's server. Use a single shared runtime directory that normal SSH accounts can inspect and authorized operators can update by uploading and activating checked artifacts. Keep the server lightweight; builds run on GitHub. Do not claim completion until a successful GitHub Actions deployment and public application verification have been observed.
+
+Read these files first and extend the existing implementation:
+
+- [GitHub Actions workflow](.github/workflows/ci-cd.yml)
+- [Artifact activation helper](deploy/activate-release.sh)
+- [Deployment script tests](scripts/tests/test_deployment.py)
+- [Setup and activation guide](deploy/SETUP.md)
+- [Architecture document](docs/architecture/SoftwareArchitectureDocument.md)
+
+Apply the runtime, database, secret-handling and publication constraints from [Public Deployment and CI/CD](#task-public-deployment-and-cicd). The workflow is prepared with deployment disabled. Do not replace it with an unrelated pipeline or redevelop the UI.
+
+### Discover access before changing the server
+
+1. Use the server address supplied with the task. Keep it in DEPLOY_HOST rather than committing it to project files unless publication was explicitly requested.
+2. Check available GitHub and SSH authentication without printing tokens or private keys. If essential access is missing, ask only for the missing access or authentication step; never ask the user to paste secrets into chat. Continue independent local preparation while waiting.
+3. Confirm the actual Linux username used by the user's normal SSH session, the existing runtime/source locations, current service/process, Java and SSH/Docker versions, and PostgreSQL Compose project and volume names. Google Cloud SSH accounts can have different home directories; do not assume that a newly selected account owns the existing deployment.
+4. Inspect only selected non-secret runtime fields. Do not dump environment files, a resolved Compose configuration or complete container inspection output that may contain passwords.
+
+### One runtime accessible across SSH accounts
+
+- Prefer /opt/eatinghalal as the canonical shared runtime, or another approved root-owned location. DEPLOY_PATH must match the units and sudoers. Every operator and automation session must use the same runtime directory; no Git checkout is required there.
+- Make release files readable and directories traversable by normal SSH users. Use a setgid incoming directory and an operator group containing the user's normal SSH account and dedicated deployment account. Protect release directories, activation code, unit files and .env from deployment-account writes. Update source in development checkouts and GitHub, not on the VM.
+- Give ordinary SSH users access to the project without making it globally writable. Do not use chmod 777. The ignored .env file, private keys and PostgreSQL data remain private to the accounts that require them.
+- If migrating an existing home-directory deployment, preserve source edits, runtime secrets and application data. Verify the shared runtime and the user's normal-account access before retiring the old deployment. Do not create parallel deployments that the user cannot find or maintain.
+- Preserve the existing Compose project and volume identity when changing directory. Moving a checkout must not silently select a new empty PostgreSQL volume.
+
+### Complete runtime and GitHub configuration
+
+1. Install the documented database and application systemd services on the VM, outside Git. Start Compose PostgreSQL before the application, keep 5432 bound to loopback, apply explicit memory limits suitable for the VM, and verify service restart behavior. Keep runtime configuration and secrets outside Git.
+2. Use a dedicated deployment SSH key and least-privilege access. Restrict privileged access to the root-owned activation helper for the configured runtime path; the helper controls eatinghalal.service and Java runs as an unprivileged user. Keep the Docker configuration executed by the root-owned database service outside the deployment account's write access.
+3. Verify the server's SSH host-key fingerprint through trusted access. Do not treat an unverified ssh-keyscan result as sufficient identity verification.
+4. Configure only these GitHub connection secrets: DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_PRIVATE_KEY and DEPLOY_KNOWN_HOSTS. Configure DEPLOY_PATH as a repository variable. DATABASE_PASSWORD and OPENAI_API_KEY stay in the VM's ignored .env file.
+5. Configure the production Actions environment and default-branch protection. Require frontend, backend and deployment-script checks before merging. The workflow uses main; if the approved default branch differs, update its deploy condition and main-ref check consistently.
+6. Keep DEPLOY_ENABLED absent or false until CI has passed and artifact activation has been manually verified on the VM for the checked commit. Confirm corrupt or mismatched artifacts are rejected before switching and failed startup/health checks restore the prior JAR. Do not assume that JAR rollback reverses database migrations.
+7. After those prerequisites pass, set DEPLOY_ENABLED=true and verify deployment through an explicitly approved push to the default branch. The current workflow's manual dispatch runs checks only; it does not exercise the deploy job.
+
+### Required checks and completion evidence
+
+- Run frontend lint, the dependency-advisory check, component/API workflow tests and production build. Run backend Maven verify with real isolated PostgreSQL, plus deployment-script syntax and failure-path tests. Use the versions declared by the workflow.
+- Verify a successful hosted Actions run, the actual deploy job, the deployed commit SHA, public HTTP 200 and shopping-list Create, Read, quantity Update, Delete and Clear. Use an isolated test account and clean up only records created by the verification; preserve existing users' lists and product data.
+- Verify that the user's normal SSH account can inspect the shared runtime, upload through the operator group, use authorized activation access and inspect service status. Confirm the VM runs no build jobs or GitHub runner. Confirm PostgreSQL remains private and the application survives SSH disconnection and a service restart. Verify VM reboot behavior only when it will not interrupt unrelated workloads and the user has authorized the reboot.
+- Use HTTP/API checks, filesystem permissions and text workflow/service logs for evidence. Do not launch local browsers or generate/inspect screenshots unless the user explicitly requests them.
+- Update README, architecture and setup documentation with the actual shared path, operating procedure, verified results and remaining limitations, excluding secrets and unapproved public infrastructure identifiers. Distinguish prepared files from verified automation.
+- Before any necessary commit, push, merge or PR, present the changed files, validation, remaining limitations and planned public URL for review. Obtain explicit publication approval for those reviewed changes unless it was already granted. Ordinary preparation and verification do not require repeated confirmation.
+- Finish with the verified workflow/run link, deployed commit, public application URL and shared runtime path. If authentication or an external dependency still prevents completion, report the precise remaining step without calling deployment verified.
 
 ---
 

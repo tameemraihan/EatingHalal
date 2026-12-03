@@ -23,6 +23,9 @@ Thumbs.db
 frontend/dist/
 frontend/test-results/
 frontend/playwright-report/
+frontend/coverage/
+.deploy/
+/release/
 backend/src/main/resources/static/
 
 docs/submissions/*/evidence/.recording/
