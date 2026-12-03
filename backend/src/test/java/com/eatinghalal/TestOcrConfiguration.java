@@ -3,6 +3,7 @@ package com.eatinghalal;
 import com.eatinghalal.integration.OcrClient;
 import com.eatinghalal.integration.LanguageModelClient;
 import com.eatinghalal.integration.LanguageModelClient.Operation;
+import com.eatinghalal.service.CanonicalProductData;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.Map;
@@ -70,13 +71,25 @@ public class TestOcrConfiguration {
                           full ? "Germany" : "",
                           full ? "Country of origin: Germany" : "",
                           full ? 0.95 : 0),
-                  "uncertainFragments", List.of());
+                  "uncertainFragments", List.of(),
+                  "formattedText", OCR_LINES.get().stream().map(OcrClient.TextLine::text)
+                      .collect(java.util.stream.Collectors.joining(System.lineSeparator())));
           return json.writeValueAsString(output);
         }
         String lowered = userPrompt.toLowerCase(java.util.Locale.ROOT);
+        String formattedIngredients =
+            json.readValue(
+                    userPrompt.substring(userPrompt.indexOf('{')), CanonicalProductData.class)
+                .ingredients();
         if (lowered.contains("pork"))
           return decision(
-              json, "Haram", "Explicit pork was identified.", "pork", "PROHIBITED", 0.99);
+              json,
+              "Haram",
+              "Explicit pork was identified.",
+              "pork",
+              "PROHIBITED",
+              0.99,
+              formattedIngredients);
         if (lowered.contains("gelatine"))
           return decision(
               json,
@@ -84,14 +97,16 @@ public class TestOcrConfiguration {
               "The source of gelatine is not stated.",
               "gelatine",
               "AMBIGUOUS",
-              0.82);
+              0.82,
+              formattedIngredients);
         return json.writeValueAsString(
             Map.of(
                 "verdict", "Halal",
                 "reasoning", "No prohibited or source-ambiguous ingredient was identified.",
                 "flaggedIngredients", List.of(),
                 "confidence", 0.88,
-                "limitations", "Best-shot ingredient screening; not a certification."));
+                "limitations", "Best-shot ingredient screening; not a certification.",
+                "formattedIngredients", formattedIngredients));
       } catch (Exception exception) {
         throw new IllegalStateException(exception);
       }
@@ -108,7 +123,8 @@ public class TestOcrConfiguration {
       String reasoning,
       String evidence,
       String classification,
-      double confidence)
+      double confidence,
+      String formattedIngredients)
       throws Exception {
     return json.writeValueAsString(
         Map.of(
@@ -121,6 +137,7 @@ public class TestOcrConfiguration {
                         "classification", classification,
                         "evidence", evidence)),
             "confidence", confidence,
-            "limitations", "Best-shot ingredient screening; not a certification."));
+            "limitations", "Best-shot ingredient screening; not a certification.",
+            "formattedIngredients", formattedIngredients));
   }
 }
