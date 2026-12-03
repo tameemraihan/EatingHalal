@@ -71,4 +71,5 @@ exec java \
   -Xms"${JAVA_INITIAL_MEMORY:-128m}" \
   -Xmx"${JAVA_MAXIMUM_MEMORY:-384m}" \
   -jar "$JAR_FILE" \
+  --server.address=127.0.0.1 \
   --spring.profiles.active=demo
