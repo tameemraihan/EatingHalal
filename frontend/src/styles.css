@@ -56,6 +56,9 @@ h2 {
     system-ui;
   margin: 0 0 18px;
 }
+h3 {
+  font: 700 16px Manrope, system-ui;
+}
 p {
   line-height: 1.6;
 }
@@ -95,7 +98,8 @@ label {
   font-weight: 600;
   margin-bottom: 14px;
 }
-input {
+input,
+textarea {
   display: block;
   width: 100%;
   font: inherit;
@@ -105,6 +109,24 @@ input {
   margin-top: 6px;
   background: #fff;
   color: inherit;
+}
+textarea {
+  resize: vertical;
+}
+.extraction {
+  border-top: 1px solid #e6ebe2;
+  margin-top: 24px;
+  padding-top: 24px;
+}
+.extraction h3 {
+  margin-top: 0;
+}
+.extraction pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #f6f7f1;
+  padding: 12px;
+  border-radius: 8px;
 }
 button {
   font:
@@ -142,6 +164,30 @@ button.quiet {
 }
 .search .inline button {
   margin-bottom: 0;
+}
+.identification-options h3 {
+  margin: 0 0 12px;
+}
+.photo-option {
+  border-top: 1px solid #e6ebe2;
+  margin-top: 24px;
+  padding-top: 24px;
+}
+.option-divider {
+  width: 34px;
+  margin: -42px auto 18px;
+  background: #fff;
+  color: #657568;
+  text-align: center;
+  font-size: 13px;
+}
+.photo-option .muted {
+  margin-top: 0;
+}
+.search-fallback {
+  border-top: 1px solid #e6ebe2;
+  margin-top: 18px;
+  padding-top: 18px;
 }
 .muted,
 small {
@@ -190,6 +236,10 @@ small {
   background: #fff0d0;
   color: #745615;
 }
+.verdict.unknown {
+  background: #e9ecef;
+  color: #4b5563;
+}
 .entry {
   border-top: 1px solid #e6ebe2;
   padding: 16px 0;
@@ -221,7 +271,8 @@ a {
   color: #365d37;
 }
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+textarea:focus-visible {
   outline: 3px solid #a4bd7e;
   outline-offset: 3px;
 }

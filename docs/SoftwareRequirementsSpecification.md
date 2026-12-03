@@ -153,7 +153,7 @@ Once a product is available, the system checks for a stored assessment. If none 
 
 #### 3.1.3 [UC03](./use-cases/UC03-upload-product-photo.md) — Upload Product Packaging Photo
 
-When no matching product is found, the user can upload a product-packaging photo. The system validates the file and uses OCR and image analysis to extract and structure product information for the halal assessment pipeline.
+When no matching product is found, the user can upload a product-packaging photo. The system validates the file and uses OCR and language-model processing to extract and structure product information for a temporary halal assessment. No image-derived result is stored by default. A signed-in user may explicitly add the product to the database by supplying a mandatory product name and description, a front-view image, a packaging-information image, and an optional third extra image.
 
 [Use case specification](./use-cases/UC03-upload-product-photo.md)
 

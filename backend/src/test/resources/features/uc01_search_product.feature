@@ -22,7 +22,6 @@ Feature: Search for a product
     Then the system informs the user that no matching product was found
     And the system offers the user the option to upload a product packaging photo
 
-  @pending_implementation
   Scenario: Start product photo upload after an unsuccessful search
     Given no available product source contains a product matching "Unknown Snack"
     When the user searches for "Unknown Snack"

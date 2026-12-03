@@ -19,9 +19,14 @@ public class ApiExceptionHandler {
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)
-  public ResponseEntity<Map<String, String>> validation() {
+  public ResponseEntity<Map<String, String>> validation(MethodArgumentNotValidException exception) {
+    String message =
+        exception.getBindingResult().getFieldErrors().stream()
+            .findFirst()
+            .map(error -> error.getField() + " " + error.getDefaultMessage())
+            .orElse("The submitted data is invalid.");
     return ResponseEntity.badRequest()
-        .body(Map.of("message", "Quantity must be between 1 and 999 and a product is required."));
+        .body(Map.of("message", message));
   }
 
   @ExceptionHandler(DataIntegrityViolationException.class)
