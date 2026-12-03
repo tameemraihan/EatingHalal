@@ -4,6 +4,9 @@ test("Search, assessment, personal CRUD and admin review", async ({ page }) => {
   await expect(
     page.getByText("Classroom demonstration", { exact: true }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Use a packaging image", exact: true }),
+  ).toBeVisible();
   await page.getByLabel("Password", { exact: true }).fill("demo-password");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByText("Signed in as")).toBeVisible();
@@ -60,14 +63,61 @@ test("Search, assessment, personal CRUD and admin review", async ({ page }) => {
     .getByLabel("Product name", { exact: true })
     .fill("Missing classroom snack");
   await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Upload a packaging photo" }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Upload a packaging photo" }).click();
   await expect(
-    page.getByText(
-      "OCR processing is not available yet. Uploads will not produce an assessment.",
-    ),
+    page.getByText("HEIC images are not supported.", { exact: false }),
+  ).toBeVisible();
+  const packagingPage = await page.context().newPage();
+  await packagingPage.setViewportSize({ width: 1400, height: 700 });
+  await packagingPage.setContent(
+    '<main style="padding:60px;background:white;color:black;font:44px Arial;line-height:1.8">' +
+      '<div style="font-weight:bold">Example Oat Biscuits</div>' +
+      '<div>Ingredients: oats, sugar, sunflower oil, salt</div>' +
+      '<div>Manufacturer: Example Foods GmbH</div>' +
+      '<div>Example Street 1, Berlin</div>' +
+      '<div>Country of origin: Germany</div>' +
+      "</main>",
+  );
+  const packagingImage = await packagingPage.screenshot();
+  await packagingPage.close();
+  await page.getByLabel("Packaging image").setInputFiles({
+    name: "packaging.png",
+    mimeType: "image/png",
+    buffer: packagingImage,
+  });
+  await page.getByRole("button", { name: "Extract product details" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Review extracted information" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Ingredients")).toHaveValue(/oats/i);
+  await page.getByRole("button", { name: "Confirm and assess product" }).click();
+  await expect(
+    page.getByRole("region", { name: "Assessment details" }),
+  ).toContainText("Example Oat Biscuits");
+  await expect(
+    page.getByText("Temporary assessment — not saved", { exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Save this product to the database" })
+    .click();
+  await page.getByLabel("Product description").fill("Example packet for browser verification");
+  await page.getByLabel("Product front view").setInputFiles({
+    name: "front.png",
+    mimeType: "image/png",
+    buffer: packagingImage,
+  });
+  await page.getByLabel("Username", { exact: true }).fill("demo");
+  await page.getByLabel("Password", { exact: true }).fill("demo-password");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByRole("button", { name: "Save product and images" }).click();
+  await expect(
+    page.getByText("Stored assessment", { exact: true }),
   ).toBeVisible();
   await page.screenshot({
-    path: "test-results/local-photo-pending.png",
+    path: "test-results/local-photo-assessment.png",
     fullPage: true,
   });
 });
@@ -75,7 +125,7 @@ test("Mobile layout fits the viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "Search products" }),
+    page.getByRole("heading", { name: "Find a product", exact: true }),
   ).toBeVisible();
   expect(
     await page.evaluate(
@@ -86,4 +136,31 @@ test("Mobile layout fits the viewport", async ({ page }) => {
     path: "../docs/submissions/week-08/evidence/images/local-mobile-demo.png",
     fullPage: true,
   });
+});
+
+test("Joined OCR spacing remains grounded during structuring", async ({ page }) => {
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Use a packaging image", exact: true })
+    .click();
+  const labelPage = await page.context().newPage();
+  await labelPage.setViewportSize({ width: 1500, height: 500 });
+  await labelPage.setContent(
+    '<main style="padding:60px;background:white;color:black;font:42px Arial;line-height:1.7">' +
+      "INGREDIENTS:Whole fresh potatoes,sliced andcooked in lardwith salt added." +
+      "TBHQand BHT added to help protect flavor. This Is A Gluten Free Food." +
+      "</main>",
+  );
+  const labelImage = await labelPage.screenshot();
+  await labelPage.close();
+  await page.getByLabel("Packaging image").setInputFiles({
+    name: "joined-ocr.png",
+    mimeType: "image/png",
+    buffer: labelImage,
+  });
+  await page.getByRole("button", { name: "Extract product details" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Review extracted information" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Ingredients")).toHaveValue(/lard/i);
 });
