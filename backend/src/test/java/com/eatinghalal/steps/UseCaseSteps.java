@@ -2,7 +2,8 @@ package com.eatinghalal.steps;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import com.eatinghalal.TestEnvironment;
+import com.eatinghalal.TestOcrConfiguration;
+import com.eatinghalal.TestProviderEnvironment;
 import com.eatinghalal.model.*;
 import com.eatinghalal.repository.*;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -13,15 +14,17 @@ import io.restassured.filter.session.SessionFilter;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
-import java.util.*;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.*;
+import java.util.*;
 import javax.imageio.ImageIO;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 /** Acceptance steps call the running HTTP API and verify records in real PostgreSQL. */
@@ -35,6 +38,10 @@ public class UseCaseSteps {
   @Autowired PasswordEncoder passwords;
   @Autowired ObjectMapper json;
   @Autowired com.eatinghalal.integration.OpenFoodFactsClient externalClient;
+  @Autowired JdbcTemplate jdbc;
+  @Value("${eatinghalal.test.expected-reset-database:postgres}") String expectedDatabase;
+  @Value("${eatinghalal.test.require-test-database-suffix:false}")
+  boolean requireTestDatabaseSuffix;
   private SessionFilter session;
   private String csrfToken, csrfHeader;
   private Response response;
@@ -45,6 +52,13 @@ public class UseCaseSteps {
 
   @Before
   public void reset() {
+    String database = jdbc.queryForObject("select current_database()", String.class);
+    if (!Objects.equals(expectedDatabase, database))
+      throw new IllegalStateException(
+          "Database reset refused: expected " + expectedDatabase + " but connected to " + database);
+    if (requireTestDatabaseSuffix && (database == null || !database.endsWith("_test")))
+      throw new IllegalStateException(
+          "Database reset refused: external reset databases must end in _test.");
     entries.deleteAll();
     assessments.deleteAll();
     productImages.deleteAll();
@@ -54,18 +68,8 @@ public class UseCaseSteps {
       users.save(
           new UserAccount(
               name, passwords.encode("test-password"), name.equals("admin") ? "ADMIN" : "USER"));
-    TestEnvironment.PROVIDER_RESPONSE.set("{\"products\":[]}");
-    TestEnvironment.OCR_LINES.set(
-        List.of(
-            new com.eatinghalal.integration.OcrClient.TextLine("Example Oat Biscuits", 0.96),
-            new com.eatinghalal.integration.OcrClient.TextLine(
-                "Ingredients: oats, sugar, sunflower oil", 0.95),
-            new com.eatinghalal.integration.OcrClient.TextLine(
-                "Manufacturer: Example Foods GmbH", 0.94),
-            new com.eatinghalal.integration.OcrClient.TextLine(
-                "Example Street 1, Berlin", 0.92),
-            new com.eatinghalal.integration.OcrClient.TextLine(
-                "Country of origin: Germany", 0.95)));
+    TestProviderEnvironment.PROVIDER_RESPONSE.set("{\"products\":[]}");
+    TestOcrConfiguration.resetOcrLines();
     org.springframework.test.util.ReflectionTestUtils.setField(
         externalClient, "lastSearch", java.time.Instant.EPOCH);
     ((Map<?, ?>)
@@ -155,7 +159,7 @@ public class UseCaseSteps {
 
   @Given("an available external product source contains a product named {string}")
   public void external(String name) throws Exception {
-    TestEnvironment.PROVIDER_RESPONSE.set(
+    TestProviderEnvironment.PROVIDER_RESPONSE.set(
         json.writeValueAsString(
             Map.of(
                 "products",
@@ -178,7 +182,7 @@ public class UseCaseSteps {
   @Given("no available product source contains a product matching {string}")
   public void missing(String name) {
     assertTrue(products.findTop30ByNameContainingIgnoreCaseOrderByNameAsc(name).isEmpty());
-    TestEnvironment.PROVIDER_RESPONSE.set("{\"products\":[]}");
+    TestProviderEnvironment.PROVIDER_RESPONSE.set("{\"products\":[]}");
   }
 
   @When("the user searches for {string}")
@@ -220,7 +224,7 @@ public class UseCaseSteps {
     Product product = products.findByBarcode("999000111").orElseThrow();
     assertEquals("Open Food Facts", product.source);
     assertFalse(product.sourceUrl.isBlank());
-    assertEquals("EatingHalalIntegrationTests/1.0", TestEnvironment.LAST_USER_AGENT.get());
+    assertEquals("EatingHalalIntegrationTests/1.0", TestProviderEnvironment.LAST_USER_AGENT.get());
   }
 
   @Given("the user has selected {string}")
@@ -616,7 +620,7 @@ public class UseCaseSteps {
 
   @Given("the OCR engine is available")
   public void ocrAvailable() {
-    assertNotNull(TestEnvironment.OCR_LINES.get());
+    assertNotNull(TestOcrConfiguration.OCR_LINES.get());
   }
 
   @Given("the user has a valid product packaging image with readable information")
@@ -632,13 +636,13 @@ public class UseCaseSteps {
   @Given("the user has selected a valid but unreadable product packaging image")
   public void unreadablePackagingImage() throws IOException {
     packagingImage = imageBytes();
-    TestEnvironment.OCR_LINES.set(List.of());
+    TestOcrConfiguration.OCR_LINES.set(List.of());
   }
 
   @Given("the user has uploaded a readable product packaging image with ingredients only")
   public void incompletePackagingImage() throws IOException {
     packagingImage = imageBytes();
-    TestEnvironment.OCR_LINES.set(
+    TestOcrConfiguration.OCR_LINES.set(
         List.of(
             new com.eatinghalal.integration.OcrClient.TextLine(
                 "Ingredients: flour, water, salt", 0.93)));
