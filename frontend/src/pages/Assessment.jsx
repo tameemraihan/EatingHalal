@@ -44,6 +44,7 @@ export default function Assessment({
           disabled={busy}
           underline="hover"
           onClick={onBack}
+          sx={{ minHeight: 44, display: "inline-flex", alignItems: "center" }}
         >
           {admin ? "Stored assessments" : backLabel}
         </Link>
@@ -60,7 +61,10 @@ export default function Assessment({
         sx={{ flexWrap: "wrap" }}
       >
         <ProductAvatar />
-        <Box flex={1} sx={{ minWidth: 180 }}>
+        <Box
+          flex={1}
+          sx={{ minWidth: 0, flexBasis: { xs: "calc(100% - 64px)", sm: 0 } }}
+        >
           <Typography
             variant="h4"
             component="h1"
@@ -86,7 +90,7 @@ export default function Assessment({
         }}
         gap={3}
       >
-        <Box>
+        <Box minWidth={0}>
           <Typography
             component="p"
             variant="h2"
@@ -191,11 +195,22 @@ export default function Assessment({
             </Box>
           )}
         </Box>
-        <Paper variant="outlined" sx={{ p: 2.5, alignSelf: "start" }}>
+        <Paper
+          variant="outlined"
+          sx={{ p: { xs: 2, sm: 2.5 }, minWidth: 0, alignSelf: "start" }}
+        >
           <Typography variant="h6" mb={2}>
             Assessment details
           </Typography>
-          <Stack spacing={2}>
+          <Box
+            display="grid"
+            gridTemplateColumns={{
+              xs: "minmax(0,1fr)",
+              sm: "repeat(2,minmax(0,1fr))",
+              md: "minmax(0,1fr)",
+            }}
+            gap={2}
+          >
             <Box>
               <Typography variant="subtitle2" color="text.secondary" mb={0.5}>
                 Confidence
@@ -220,6 +235,11 @@ export default function Assessment({
                   target="_blank"
                   rel="noreferrer"
                   variant="body2"
+                  sx={{
+                    minHeight: 44,
+                    display: "inline-flex",
+                    alignItems: "center",
+                  }}
                 >
                   View source
                 </Link>
@@ -242,7 +262,7 @@ export default function Assessment({
                   "No additional limitations were supplied with this stored assessment."}
               </Typography>
             </Box>
-          </Stack>
+          </Box>
           <Divider sx={{ my: 2 }} />
           {!assessment.persisted ? (
             <>
