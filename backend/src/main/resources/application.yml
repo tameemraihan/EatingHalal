@@ -10,9 +10,18 @@ spring:
   servlet:
     multipart:
       max-file-size: 5MB
-      max-request-size: 5MB
+      max-request-size: 16MB
 eatinghalal:
   demo: false
+  ocr:
+    enabled: ${OCR_ENABLED:true}
+    maximum-pixels: ${OCR_MAXIMUM_PIXELS:20000000}
+  llm:
+    base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
+    api-key: ${OPENAI_API_KEY:}
+    structuring-model: ${OPENAI_STRUCTURE_MODEL:gpt-4o-mini}
+    assessment-model: ${OPENAI_ASSESSMENT_MODEL:gpt-4.1-mini}
+    timeout-seconds: ${OPENAI_TIMEOUT_SECONDS:60}
   open-food-facts:
     enabled: ${OFF_ENABLED:false}
     base-url: https://world.openfoodfacts.org
