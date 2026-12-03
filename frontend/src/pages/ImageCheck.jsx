@@ -1,0 +1,218 @@
+import React from "react";
+import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
+  Alert,
+  Box,
+  Button,
+  Paper,
+  Stack,
+  Step,
+  StepLabel,
+  Stepper,
+  TextField,
+  Typography,
+} from "@mui/material";
+import ArrowBack from "@mui/icons-material/ArrowBack";
+import ExpandMore from "@mui/icons-material/ExpandMore";
+import { ImageInput, PageTitle, useImageUrl } from "../components/Shared.jsx";
+export default function ImageCheck({
+  file,
+  onFile,
+  extraction,
+  draft,
+  setDraft,
+  busy,
+  onExtract,
+  onAssess,
+  onBack,
+  review,
+}) {
+  const url = useImageUrl(file);
+  const change = (field, value) =>
+    setDraft((current) => ({ ...current, [field]: value }));
+  return (
+    <>
+      <Button
+        disabled={busy}
+        startIcon={<ArrowBack />}
+        onClick={onBack}
+        sx={{ mb: 2 }}
+      >
+        Back to product check
+      </Button>
+      <PageTitle
+        title={review ? "Review the ingredients" : "Check a label image"}
+        copy={
+          review
+            ? "Make sure the ingredients match your packaging before continuing."
+            : "Choose a clear image of the ingredients from your gallery or camera."
+        }
+      />
+      <Stepper activeStep={review ? 1 : 0} sx={{ mb: 4 }}>
+        {["Choose image", "Review ingredients", "View assessment"].map(
+          (step) => (
+            <Step key={step}>
+              <StepLabel>{step}</StepLabel>
+            </Step>
+          ),
+        )}
+      </Stepper>
+      {review ? (
+        <Box
+          display="grid"
+          gridTemplateColumns={{ xs: "1fr", md: "320px minmax(0,1fr)" }}
+          gap={3}
+        >
+          <Paper
+            variant="outlined"
+            sx={{ p: 2.5, bgcolor: "grey.50", alignSelf: "start" }}
+          >
+            <Typography variant="subtitle2" mb={2}>
+              Selected packaging image
+            </Typography>
+            {url && (
+              <Box
+                component="img"
+                src={url}
+                alt="Selected packaging for ingredient review"
+                sx={{
+                  width: "100%",
+                  maxHeight: 300,
+                  objectFit: "contain",
+                  bgcolor: "white",
+                }}
+              />
+            )}
+            <Typography
+              variant="caption"
+              display="block"
+              color="text.secondary"
+              mt={1}
+              sx={{ overflowWrap: "anywhere" }}
+            >
+              {file?.name}
+            </Typography>
+            <Button
+              size="small"
+              sx={{ mt: 1 }}
+              disabled={busy}
+              onClick={() => onFile(null)}
+            >
+              Change image
+            </Button>
+          </Paper>
+          <Box component="form" onSubmit={onAssess}>
+            {extraction?.missingFields?.includes("ingredients") && (
+              <Alert severity="warning" sx={{ mb: 2 }}>
+                Ingredients could not be extracted. Enter them from the label to
+                continue.
+              </Alert>
+            )}
+            <TextField
+              label="Ingredients"
+              disabled={busy}
+              required
+              multiline
+              minRows={5}
+              fullWidth
+              value={draft.ingredients}
+              onChange={(e) => change("ingredients", e.target.value)}
+              slotProps={{ htmlInput: { maxLength: 10000 } }}
+            />
+            <Accordion
+              disableGutters
+              elevation={0}
+              sx={{ mt: 3, border: 1, borderColor: "divider" }}
+            >
+              <AccordionSummary expandIcon={<ExpandMore />}>
+                Product details (optional)
+              </AccordionSummary>
+              <AccordionDetails>
+                <Stack spacing={2}>
+                  {[
+                    ["productName", "Product name", 300],
+                    ["manufacturer", "Manufacturer", 300],
+                    ["manufacturerAddress", "Manufacturer address", 500],
+                    ["countryOfOrigin", "Country of origin", 100],
+                  ].map(([key, label, maxLength]) => (
+                    <TextField
+                      key={key}
+                      label={label}
+                      disabled={busy}
+                      value={draft[key]}
+                      onChange={(e) => change(key, e.target.value)}
+                      slotProps={{ htmlInput: { maxLength } }}
+                    />
+                  ))}
+                </Stack>
+              </AccordionDetails>
+            </Accordion>
+            <Accordion
+              disableGutters
+              elevation={0}
+              sx={{ mt: 2, border: 1, borderColor: "divider" }}
+            >
+              <AccordionSummary expandIcon={<ExpandMore />}>
+                View label text
+              </AccordionSummary>
+              <AccordionDetails>
+                <Typography
+                  variant="body2"
+                  sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
+                >
+                  {extraction?.formattedText || extraction?.rawText}
+                </Typography>
+                {extraction?.uncertainFragments?.length > 0 && (
+                  <Typography variant="body2" color="text.secondary" mt={2}>
+                    Uncertain text: {extraction.uncertainFragments.join(" · ")}
+                  </Typography>
+                )}
+              </AccordionDetails>
+            </Accordion>
+            <Stack
+              direction={{ xs: "column", sm: "row" }}
+              justifyContent="space-between"
+              alignItems={{ sm: "center" }}
+              spacing={2}
+              mt={3}
+            >
+              <Button
+                type="submit"
+                variant="contained"
+                disableElevation
+                disabled={busy}
+              >
+                Assess ingredients
+              </Button>
+            </Stack>
+          </Box>
+        </Box>
+      ) : (
+        <Box maxWidth={700} mx="auto">
+          <ImageInput
+            title="Ingredients image"
+            description="JPEG, PNG or WebP · Up to 5 MB"
+            file={file}
+            onChange={onFile}
+            busy={busy}
+          />
+          <Typography variant="body2" color="text.secondary" mt={2}>
+            HEIC and HEIF images are not supported.
+          </Typography>
+          <Button
+            fullWidth
+            variant="contained"
+            disableElevation
+            disabled={busy || !file}
+            sx={{ mt: 3 }}
+            onClick={onExtract}
+          >
+            Extract ingredients
+          </Button>
+        </Box>
+      )}
+    </>
+  );
+}

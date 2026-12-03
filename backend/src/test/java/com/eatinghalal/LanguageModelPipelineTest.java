@@ -6,6 +6,9 @@ import com.eatinghalal.integration.LanguageModelClient;
 import com.eatinghalal.integration.OcrClient.TextLine;
 import com.eatinghalal.service.CanonicalProductData;
 import com.eatinghalal.service.LanguageModelPipeline;
+import com.eatinghalal.model.Product;
+import com.eatinghalal.model.HalalAssessment;
+import com.eatinghalal.web.ApiModels.AssessmentView;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -28,15 +31,18 @@ class LanguageModelPipelineTest {
                     "manufacturerAddress": {"value": "", "evidence": "",
                       "confidence": 0},
                     "countryOfOrigin": {"value": "", "evidence": "", "confidence": 0},
+                    "formattedText": "Ingredients: oats, salt",
                     "uncertainFragments": []
                   }
                   """;
     LanguageModelPipeline pipeline = new LanguageModelPipeline(model, new ObjectMapper());
 
-    var result = pipeline.structure(List.of(new TextLine("Ingredients: oats, salt", 0.91)));
+    var result = pipeline.structure(List.of(new TextLine("Ingredients:oats,salt", 0.91)));
 
     assertEquals(2, calls.get());
     assertEquals("oats, salt", result.ingredients().value());
+    assertEquals("Ingredients: oats, salt", result.formattedText());
+    assertEquals("Ingredients:oats,salt", result.rawText());
     assertTrue(result.missingFields().isEmpty());
   }
 
@@ -53,7 +59,8 @@ class LanguageModelPipelineTest {
                 "flaggedIngredients": [{"ingredient": "pork",
                   "classification": "PROHIBITED", "evidence": "pork"}],
                 "confidence": 0.99,
-                "limitations": "Best-shot screening."
+                "limitations": "Best-shot screening.",
+                "formattedIngredients": "Oats, water, salt."
               }
               """;
         };
@@ -65,6 +72,48 @@ class LanguageModelPipelineTest {
 
     assertEquals("Haram", result.verdict());
     assertEquals(1, calls.get());
+    assertEquals("Oats, water, salt.", result.formattedIngredients());
+    var view = AssessmentView.ephemeral(product, "", result);
+    assertEquals("Oats, water, salt.", view.formattedIngredients());
+    assertEquals("oats, water, salt", view.product().ingredients());
+  }
+
+  @Test
+  void rejectsMissingOrBlankFormattedIngredientsAfterOneRetry() {
+    for (String field : List.of("", ", \"formattedIngredients\": \"\"")) {
+      AtomicInteger calls = new AtomicInteger();
+      LanguageModelClient model =
+          (operation, system, user, schema) -> {
+            calls.incrementAndGet();
+            assertTrue(schema.get("properties").has("formattedIngredients"));
+            return "{\"verdict\":\"Halal\",\"reasoning\":\"No concerns.\","
+                + "\"flaggedIngredients\":[],\"confidence\":0.9,\"limitations\":\"Screening only.\""
+                + field
+                + "}";
+          };
+      var pipeline = new LanguageModelPipeline(model, new ObjectMapper());
+      var product = new CanonicalProductData("Oats", "", "", "", "oats, salt", "", "test");
+      assertThrows(
+          LanguageModelPipeline.InvalidModelOutputException.class, () -> pipeline.assess(product));
+      assertEquals(2, calls.get());
+    }
+  }
+
+  @Test
+  void readsLegacyStoredAssessmentWithoutLosingMetadata() {
+    var product = new Product("Oats", "", "", "oats,salt", "", "test", "", null);
+    var stored =
+        new HalalAssessment(
+            product, 1, "Halal", "No concerns.", "", "legacy",
+            """
+            {"verdict":"Halal","reasoning":"No concerns.","flaggedIngredients":[],
+             "confidence":0.9,"limitations":"Screening only."}
+            """);
+    var view = AssessmentView.from(stored, new ObjectMapper());
+    assertEquals("oats,salt", view.formattedIngredients());
+    assertEquals(0.9, view.confidence());
+    assertEquals("Screening only.", view.limitations());
+    assertTrue(view.persisted());
   }
 
   @Test
@@ -82,7 +131,8 @@ class LanguageModelPipelineTest {
                 "manufacturer": {"value": "", "evidence": "", "confidence": 0},
                 "manufacturerAddress": {"value": "", "evidence": "", "confidence": 0},
                 "countryOfOrigin": {"value": "", "evidence": "", "confidence": 0},
-                "uncertainFragments": []
+                "formattedText": "Ingredients: whole fresh potatoes, sliced and cooked in lard with salt added",
+                    "uncertainFragments": []
               }
               """;
     LanguageModelPipeline pipeline = new LanguageModelPipeline(model, new ObjectMapper());
@@ -111,7 +161,8 @@ class LanguageModelPipelineTest {
               "manufacturer": {"value": "", "evidence": "", "confidence": 0},
               "manufacturerAddress": {"value": "", "evidence": "", "confidence": 0},
               "countryOfOrigin": {"value": "", "evidence": "", "confidence": 0},
-              "uncertainFragments": []
+              "formattedText": "Ingredients: pork gelatine",
+                    "uncertainFragments": []
             }
             """;
         };

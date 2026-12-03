@@ -27,7 +27,7 @@ public class OpenAiLanguageModelClient implements LanguageModelClient {
       ObjectMapper json,
       @Value("${eatinghalal.llm.base-url:https://api.openai.com/v1}") String baseUrl,
       @Value("${eatinghalal.llm.api-key:}") String apiKey,
-      @Value("${eatinghalal.llm.structuring-model:gpt-4o-mini}") String structuringModel,
+      @Value("${eatinghalal.llm.structuring-model:gpt-4.1-mini}") String structuringModel,
       @Value("${eatinghalal.llm.assessment-model:gpt-4.1-mini}") String assessmentModel,
       @Value("${eatinghalal.llm.timeout-seconds:60}") long timeoutSeconds) {
     this.json = json;
@@ -54,8 +54,7 @@ public class OpenAiLanguageModelClient implements LanguageModelClient {
           json.writeValueAsString(
               Map.of(
                   "model", modelFor(operation),
-                  "max_completion_tokens",
-                      operation == Operation.STRUCTURE_PACKAGING ? 1200 : 800,
+                  "max_completion_tokens", 8192,
                   "messages",
                       List.of(
                           Map.of("role", "system", "content", systemPrompt),
@@ -79,6 +78,9 @@ public class OpenAiLanguageModelClient implements LanguageModelClient {
       if (response.statusCode() < 200 || response.statusCode() >= 300)
         throw providerError(response.statusCode());
       JsonNode root = json.readTree(response.body());
+      if (root.path("choices").path(0).path("finish_reason").asText().equals("length"))
+        throw new LanguageModelUnavailableException(
+            "The model response was incomplete. Try a closer image of the ingredient panel.");
       String refusal = root.path("choices").path(0).path("message").path("refusal").asText("");
       if (!refusal.isBlank())
         throw new LanguageModelUnavailableException(

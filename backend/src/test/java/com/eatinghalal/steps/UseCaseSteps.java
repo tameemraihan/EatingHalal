@@ -608,7 +608,8 @@ public class UseCaseSteps {
     assertEquals(200, response.statusCode());
     HalalAssessment assessment =
         assessments.findFirstByProductIdOrderByVersionDesc(product(name).id).orElseThrow();
-    assertEquals("llm-halal-assessment-v1", assessment.evaluatorVersion);
+    assertEquals(
+        com.eatinghalal.service.LanguageModelPipeline.ASSESSMENT_VERSION, assessment.evaluatorVersion);
   }
 
   @Then("the system displays the product details, halal status, and justification")
@@ -744,6 +745,7 @@ public class UseCaseSteps {
     assertEquals("Unidentified packaged product", response.path("product.name"));
     assertEquals("Halal", response.path("verdict"));
     assertEquals(false, response.path("persisted"));
+    assertEquals("flour, water, salt", response.path("formattedIngredients"));
     assertNull(response.path("id"));
     assertEquals(productsBefore, products.count());
     assertEquals(assessmentsBefore, assessments.count());
@@ -776,6 +778,7 @@ public class UseCaseSteps {
   public void persistsCompleteImageProduct() {
     assertEquals(200, response.statusCode());
     assertEquals(true, response.path("persisted"));
+    assertEquals("oats, sugar, sunflower oil", response.path("formattedIngredients"));
     UUID productId = UUID.fromString(response.path("product.id"));
     assertEquals(1, products.count());
     assertEquals(1, assessments.count());

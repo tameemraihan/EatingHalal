@@ -87,7 +87,7 @@ Automated deployment: **not implemented at present**. No Travis CI/CD workflow h
 
 [PlantUML source](../assets/plantuml-code/architecture/SAD-Deployment.puml)
 
-The verified demo serves the built React files and REST API from embedded Tomcat on loopback port 8080. The backend calls OpenAI over HTTPS with Structured Outputs, using a smaller structuring model and a stronger assessment model by default. The test/demo helper launches a real PostgreSQL 14.15 server on a random loopback port. Its data directory can be reused across application restarts. The Compose alternative specifies PostgreSQL 16 on loopback port 5432 with a persistent volume; that route was not exercised here. There is no H2/in-memory database substitution.
+The verified demo serves the built React files and REST API from embedded Tomcat on loopback port 8080. The backend calls OpenAI over HTTPS with Structured Outputs, using `gpt-4.1-mini` for both OCR reconstruction and assessment by default. The test/demo helper launches a real PostgreSQL 14.15 server on a random loopback port. Its data directory can be reused across application restarts. The Compose alternative specifies PostgreSQL 16 on loopback port 5432 with a persistent volume; that route was not exercised here. There is no H2/in-memory database substitution.
 
 The current deployment is local. Public hosting is not configured.
 
