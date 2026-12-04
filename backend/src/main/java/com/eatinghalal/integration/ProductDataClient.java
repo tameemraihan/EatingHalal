@@ -10,7 +10,8 @@ public interface ProductDataClient {
       String packageDescription,
       String ingredients,
       String labels,
-      String sourceUrl) {}
+      String sourceUrl,
+      String imageUrl) {}
 
   record LookupResult(List<SourceProduct> products, String message) {}
 

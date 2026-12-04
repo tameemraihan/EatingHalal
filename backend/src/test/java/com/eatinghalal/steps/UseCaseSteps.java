@@ -48,6 +48,8 @@ public class UseCaseSteps {
   private Product selected;
   private UUID selectedEntry;
   private UUID selectedAssessment;
+  private UUID repeatedSearchProduct;
+  private UUID repeatedSearchAssessment;
   private String assessmentQuery = "";
   private byte[] packagingImage;
 
@@ -177,7 +179,48 @@ public class UseCaseSteps {
                         "ingredients_text",
                         "Fixture ingredients",
                         "labels",
-                        "")))));
+                        "",
+                        "image_front_url",
+                        "https://images.openfoodfacts.org/fixture.jpg")))));
+  }
+
+  @Given("an available external product source contains products named {string} and {string}")
+  public void externalProducts(String first, String second) throws Exception {
+    TestProviderEnvironment.PROVIDER_RESPONSE.set(
+        json.writeValueAsString(
+            Map.of(
+                "products",
+                List.of(
+                    Map.of(
+                        "code",
+                        "999000111",
+                        "product_name",
+                        first,
+                        "brands",
+                        "Synthetic provider",
+                        "quantity",
+                        "250 g",
+                        "ingredients_text",
+                        "Fixture ingredients",
+                        "labels",
+                        "",
+                        "image_front_url",
+                        "https://images.openfoodfacts.org/first.jpg"),
+                    Map.of(
+                        "code",
+                        "999000222",
+                        "product_name",
+                        second,
+                        "brands",
+                        "Synthetic provider",
+                        "quantity",
+                        "500 ml",
+                        "ingredients_text",
+                        "Fixture ingredients",
+                        "labels",
+                        "",
+                        "image_front_url",
+                        "https://images.openfoodfacts.org/second.jpg")))));
   }
 
   @Given("no available product source contains a product matching {string}")
@@ -195,6 +238,12 @@ public class UseCaseSteps {
   @Then("the system displays the matching products")
   public void matchingProducts() {
     assertFalse(response.jsonPath().getList("products").isEmpty());
+  }
+
+  @Then("the results include both stored and external matches")
+  public void storedAndExternalMatches() {
+    assertEquals(2, response.jsonPath().getList("products").size());
+    assertTrue(response.<List<String>>path("products.source").contains("Open Food Facts"));
   }
 
   @Then("each result includes its product name")
@@ -226,6 +275,51 @@ public class UseCaseSteps {
     assertEquals("Open Food Facts", product.source);
     assertFalse(product.sourceUrl.isBlank());
     assertEquals("EatingHalalIntegrationTests/1.0", TestProviderEnvironment.LAST_USER_AGENT.get());
+  }
+
+  @Then("the imported product retains its display image link")
+  public void importedImage() {
+    assertEquals(
+        "https://images.openfoodfacts.org/fixture.jpg",
+        products.findByBarcode("999000111").orElseThrow().imageUrl);
+  }
+
+  @When("the user repeats the search for {string}")
+  public void repeatSearch(String name) {
+    search(name);
+  }
+
+  @When("the user requests the halal status for the external result {string}")
+  public void assessExternalResult(String name) {
+    repeatedSearchProduct = resultProductId(name);
+    Response assessment = request().get("/api/products/" + repeatedSearchProduct + "/assessment");
+    assertEquals(200, assessment.statusCode());
+    assertEquals(true, assessment.path("persisted"));
+    repeatedSearchAssessment = UUID.fromString(assessment.path("id"));
+  }
+
+  @Then("both external products remain visible")
+  public void externalProductsRemainVisible() {
+    List<String> names = response.jsonPath().getList("products.name");
+    assertTrue(names.contains("Milk Drink"));
+    assertTrue(names.contains("Dairy Choice"));
+  }
+
+  @Then("the external result {string} retains its stored assessment")
+  public void externalResultRetainsAssessment(String name) {
+    assertEquals(repeatedSearchProduct, resultProductId(name));
+    Response assessment = request().get("/api/products/" + repeatedSearchProduct + "/assessment");
+    assertEquals(200, assessment.statusCode());
+    assertEquals(repeatedSearchAssessment, UUID.fromString(assessment.path("id")));
+    assertEquals(1, assessments.count());
+  }
+
+  private UUID resultProductId(String name) {
+    return response.<List<Map<String, Object>>>path("products").stream()
+        .filter(product -> name.equals(product.get("name")))
+        .map(product -> UUID.fromString((String) product.get("id")))
+        .findFirst()
+        .orElseThrow();
   }
 
   @Given("the user has selected {string}")
@@ -816,9 +910,24 @@ public class UseCaseSteps {
     assertEquals(true, response.path("persisted"));
     assertEquals("oats, sugar, sunflower oil", response.path("formattedIngredients"));
     UUID productId = UUID.fromString(response.path("product.id"));
+    String imageUrl = response.path("product.imageUrl");
+    assertEquals("/api/products/" + productId + "/images/front", imageUrl);
     assertEquals(1, products.count());
     assertEquals(1, assessments.count());
     assertEquals(2, productImages.countByProductId(productId));
+    Response imageResponse = request().get(imageUrl);
+    assertEquals(200, imageResponse.statusCode());
+    assertEquals("image/png", imageResponse.contentType());
+    Response galleryResponse = request().get("/api/products/" + productId + "/images");
+    assertEquals(200, galleryResponse.statusCode());
+    assertEquals(List.of("FRONT", "PACKAGING"), galleryResponse.path("role"));
+    assertEquals(
+        List.of(
+            "/api/products/" + productId + "/images/front",
+            "/api/products/" + productId + "/images/packaging"),
+        galleryResponse.path("url"));
+    assertEquals(200, request().get("/api/products/" + productId + "/images/packaging").statusCode());
+    assertTrue(imageResponse.asByteArray().length > 0);
   }
 
   @When("the user attempts to save an incomplete image product submission")

@@ -39,6 +39,9 @@ public class Product {
   @Column(name = "source_url", nullable = false, columnDefinition = "text")
   public String sourceUrl;
 
+  @Column(name = "image_url", nullable = false, columnDefinition = "text")
+  public String imageUrl;
+
   @Column(name = "retrieved_at", nullable = false)
   public Instant retrievedAt;
 
@@ -87,6 +90,7 @@ public class Product {
     this.manufacturerAddress = manufacturerAddress;
     this.countryOfOrigin = countryOfOrigin;
     this.sourceUrl = sourceUrl;
+    this.imageUrl = "";
     this.barcode = barcode;
     this.retrievedAt = Instant.now();
   }

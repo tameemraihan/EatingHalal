@@ -31,15 +31,20 @@ export function PageTitle({ title, copy, action }) {
     </Stack>
   );
 }
-export function ProductAvatar() {
+export function ProductAvatar({ product, size }) {
   return (
     <Avatar
       variant="rounded"
+      src={product?.imageUrl || undefined}
+      alt={product?.imageUrl ? product.name : ""}
+      slotProps={{
+        img: { loading: "lazy", referrerPolicy: "no-referrer" },
+      }}
       sx={{
         bgcolor: "grey.100",
         color: "text.secondary",
-        width: { xs: 48, sm: 56 },
-        height: { xs: 48, sm: 56 },
+        width: size || { xs: 48, sm: 56 },
+        height: size || { xs: 48, sm: 56 },
         flexShrink: 0,
       }}
     >

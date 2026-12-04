@@ -3,6 +3,7 @@ import {
   Box,
   Breadcrumbs,
   Button,
+  ButtonBase,
   Chip,
   Dialog,
   DialogActions,
@@ -39,8 +40,10 @@ export default function Assessment({
   onDelete,
   admin = false,
   backLabel = "Product check",
+  images = [],
 }) {
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [selectedImage, setSelectedImage] = useState(null);
   const { product } = assessment;
   const inList = entries.some((entry) => entry.product.id === product.id);
   return (
@@ -67,7 +70,7 @@ export default function Assessment({
         mb={3}
         sx={{ flexWrap: "wrap" }}
       >
-        <ProductAvatar />
+        <ProductAvatar product={product} size={{ xs: 72, sm: 96 }} />
         <Box
           flex={1}
           sx={{ minWidth: 0, flexBasis: { xs: "calc(100% - 64px)", sm: 0 } }}
@@ -316,6 +319,69 @@ export default function Assessment({
           )}
         </Paper>
       </Box>
+      {images.length > 0 && (
+        <Box mt={4}>
+          <Typography variant="h6" mb={1.5}>
+            Product images
+          </Typography>
+          <Stack direction="row" useFlexGap gap={1.5} flexWrap="wrap">
+            {images.map((image) => {
+              const label =
+                image.role === "FRONT"
+                  ? "Front view"
+                  : image.role === "PACKAGING"
+                    ? "Packaging information"
+                    : "Extra view";
+              return (
+                <ButtonBase
+                  key={image.role}
+                  onClick={() => setSelectedImage({ ...image, label })}
+                  aria-label={`View ${label.toLowerCase()} full size`}
+                  sx={{
+                    borderRadius: 2,
+                    border: 1,
+                    borderColor: "divider",
+                    overflow: "hidden",
+                    bgcolor: "grey.50",
+                  }}
+                >
+                  <Box
+                    component="img"
+                    src={image.url}
+                    alt={label}
+                    loading="lazy"
+                    sx={{ width: 96, height: 96, objectFit: "cover" }}
+                  />
+                </ButtonBase>
+              );
+            })}
+          </Stack>
+        </Box>
+      )}
+      <Dialog
+        open={Boolean(selectedImage)}
+        onClose={() => setSelectedImage(null)}
+        maxWidth="md"
+        fullWidth
+        aria-labelledby="product-image-title"
+      >
+        <DialogTitle id="product-image-title">
+          {selectedImage?.label}
+        </DialogTitle>
+        <DialogContent sx={{ display: "flex", justifyContent: "center" }}>
+          {selectedImage && (
+            <Box
+              component="img"
+              src={selectedImage.url}
+              alt={`${selectedImage.label} full size`}
+              sx={{ maxWidth: "100%", maxHeight: "75vh", objectFit: "contain" }}
+            />
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setSelectedImage(null)}>Close</Button>
+        </DialogActions>
+      </Dialog>
       <Dialog
         open={deleteOpen}
         onClose={busy ? undefined : () => setDeleteOpen(false)}
