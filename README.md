@@ -17,6 +17,7 @@ A web application that helps users determine whether packaged food products comp
 
 ## Project Documentation
 
+- [AI Prompt Design](docs/prompts/)
 - [Architecture](docs/architecture/)
   - [Data Stewardship](docs/architecture/DataStewardship.md)
   - [Software Architecture Document](docs/architecture/SoftwareArchitectureDocument.md)
@@ -42,9 +43,9 @@ A web application that helps users determine whether packaged food products comp
   - [UC04 — Manage Stored Halal Assessment Results](docs/use-cases/UC04-manage-stored-halal-assessment-results.md)
   - [UC05 — Manage Shopping List](docs/use-cases/UC05-manage-shopping-list.md)
 
-## Implementation Status
+## Overview
 
-The application implements product search, local [CPU](docs/Glossary.md#cpu)-based packaging [OCR](docs/Glossary.md#ocr) for [JPEG](docs/Glossary.md#jpeg), [PNG](docs/Glossary.md#png) and WebP images, OpenAI-powered structuring and halal screening with validated [JSON](docs/Glossary.md#json), reviewed product data, personal shopping-list [CRUD](docs/Glossary.md#crud) and admin review. Image-derived assessments are temporary by default and write nothing to the database. A signed-in user may explicitly save a product by providing its name, description, front view and packaging-information view; a third extra view is optional. Only explicitly saved submissions retain their product data, assessment and selected images. Images are never sent to OpenAI. Generated results are best-shot screenings rather than halal certifications. A manual classroom [VM](docs/Glossary.md#vm) deployment is documented. GitHub Actions checks and gated deployment are prepared; activation and hosted verification remain outstanding.
+The application implements product search, local [CPU](docs/Glossary.md#cpu)-based packaging [OCR](docs/Glossary.md#ocr) for [JPEG](docs/Glossary.md#jpeg), [PNG](docs/Glossary.md#png) and WebP images, OpenAI-powered structuring and halal screening with validated [JSON](docs/Glossary.md#json), reviewed product data, personal shopping-list [CRUD](docs/Glossary.md#crud) and admin review. Image-derived assessments are temporary by default and write nothing to the database. A signed-in user may explicitly save a product by providing its name, description, front view and packaging-information view; a third extra view is optional. Only explicitly saved submissions retain their product data, assessment and selected images. Images are never sent to OpenAI. Generated results are best-shot screenings rather than halal certifications. A [VM](docs/Glossary.md#vm) deployment is documented. GitHub Actions checks and gated deployment are prepared; activation and hosted verification remain outstanding.
 
 ## Technology Stack
 
