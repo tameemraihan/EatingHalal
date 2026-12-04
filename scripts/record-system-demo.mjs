@@ -1,7 +1,8 @@
 import { spawn } from "node:child_process";
-import { copyFile, mkdir, readdir } from "node:fs/promises";
+import { mkdir, readdir, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { convertRecordingToMp4 } from "./recording-utils.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const frontend = path.join(root, "frontend");
@@ -23,6 +24,7 @@ async function findVideos(directory) {
   return videos;
 }
 
+await rm(results, { force: true, recursive: true });
 const child = spawn(
   process.execPath,
   [
@@ -49,13 +51,20 @@ const exitCode = await new Promise((resolve, reject) => {
 if (exitCode !== 0) throw new Error("The system use-case demo failed.");
 
 const recordedVideos = await findVideos(results);
-if (recordedVideos.length !== 1)
-  throw new Error(
-    `Expected one system demo video, found ${recordedVideos.length}.`,
-  );
-await mkdir(publishedVideos, { recursive: true });
-await copyFile(
-  recordedVideos[0],
-  path.join(publishedVideos, "system-use-case-demo.webm"),
+if (recordedVideos.length === 0)
+  throw new Error("Expected a system demo video, found none.");
+const videosBySize = await Promise.all(
+  recordedVideos.map(async (video) => ({
+    video,
+    size: (await stat(video)).size,
+  })),
 );
-console.log("Saved docs/assets/videos/system-use-case-demo.webm");
+const recordedVideo = videosBySize.sort((left, right) => right.size - left.size)[0]
+  .video;
+await mkdir(publishedVideos, { recursive: true });
+await convertRecordingToMp4(
+  recordedVideo,
+  path.join(publishedVideos, "system-use-case-demo.mp4"),
+);
+await rm(results, { force: true, recursive: true });
+console.log("Saved docs/assets/videos/system-use-case-demo.mp4");
