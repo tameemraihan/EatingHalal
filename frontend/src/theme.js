@@ -102,6 +102,14 @@ export const theme = createTheme({
     MuiIconButton: {
       styleOverrides: { root: { minWidth: 44, minHeight: 44 } },
     },
+    MuiAlert: {
+      styleOverrides: {
+        root: { alignItems: "center" },
+        icon: { alignItems: "center", alignSelf: "center", padding: 0 },
+        message: { padding: 0 },
+        action: { alignItems: "center", paddingTop: 0 },
+      },
+    },
     MuiTypography: { styleOverrides: { root: { overflowWrap: "anywhere" } } },
     MuiContainer: {
       styleOverrides: {
