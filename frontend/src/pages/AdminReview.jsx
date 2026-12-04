@@ -43,7 +43,7 @@ export default function AdminReview({
     <>
       <PageTitle
         title="Stored assessments"
-        copy="Find and review saved product assessments."
+        copy="Find, review and delete saved product assessments."
       />
       <Paper variant="outlined" sx={{ p: { xs: 2, sm: 2.5 }, mb: 3 }}>
         <Stack

@@ -33,6 +33,7 @@ beforeEach(() => {
     entries: [],
     saves: [],
     confirmations: [],
+    adminDeleted: false,
     failList: false,
   };
   fetch = vi.fn(async (path, options = {}) => {
@@ -55,11 +56,18 @@ beforeEach(() => {
     } else if (path.startsWith("/api/products?"))
       value = { products: [product] };
     else if (
+      path === "/api/admin/assessments/assessment" &&
+      method === "DELETE"
+    ) {
+      state.adminDeleted = true;
+      return new Response(null, { status: 204 });
+    } else if (
       path === "/api/products/product/assessment" ||
       path === "/api/admin/assessments/assessment"
     )
       value = stored;
-    else if (path.startsWith("/api/admin/assessments?")) value = [stored];
+    else if (path.startsWith("/api/admin/assessments?"))
+      value = state.adminDeleted ? [] : [stored];
     else if (path.startsWith("/api/me/shopping-list/entries")) {
       if (method === "GET" && state.failList)
         return new Response(
@@ -220,6 +228,29 @@ test("admin deep-link sign-in loads records and sign-out removes the assessment"
   expect(
     screen.queryByRole("region", { name: "Assessment details" }),
   ).not.toBeInTheDocument();
+});
+
+test("an admin can confirm deletion of a stored assessment", async () => {
+  state.username = "admin";
+  await open();
+  await userEvent.click(navigation().getByRole("tab", { name: "Admin" }));
+  const table = await screen.findByRole("table", { name: "Stored assessments" });
+  await userEvent.click(
+    within(table).getByRole("button", { name: "Review Oat Drink" }),
+  );
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Delete assessment" }),
+  );
+  const dialog = screen.getByRole("dialog", {
+    name: "Delete stored assessment?",
+  });
+  await userEvent.click(
+    within(dialog).getByRole("button", { name: "Delete assessment" }),
+  );
+  expect(
+    await screen.findByText("No matching assessments. Try another product name or status."),
+  ).toBeVisible();
+  expect(state.adminDeleted).toBe(true);
 });
 
 test("reviewed image ingredients stay temporary until an explicit complete save", async () => {

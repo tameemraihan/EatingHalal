@@ -18,6 +18,34 @@ import {
 import ArrowBack from "@mui/icons-material/ArrowBack";
 import ExpandMore from "@mui/icons-material/ExpandMore";
 import { ImageInput, PageTitle, useImageUrl } from "../components/Shared.jsx";
+const reviewAccordionStyles = {
+  border: 1,
+  borderColor: "divider",
+  borderRadius: "14px !important",
+  overflow: "hidden",
+  "&:before": { display: "none" },
+  "&.Mui-expanded": { margin: 0 },
+};
+const reviewAccordionSummaryStyles = {
+  minHeight: 64,
+  px: { xs: 2, sm: 2.5 },
+  bgcolor: "grey.50",
+  transition: "background-color 160ms ease",
+  "&:hover": { bgcolor: "grey.100" },
+  "&.Mui-expanded": { minHeight: 64 },
+  "& .MuiAccordionSummary-content": { my: 1.5 },
+  "& .MuiAccordionSummary-content.Mui-expanded": { my: 1.5 },
+  "& .MuiAccordionSummary-expandIconWrapper": {
+    color: "text.secondary",
+    "& .MuiSvgIcon-root": { fontSize: "1.6rem" },
+  },
+};
+const reviewAccordionTitleStyles = {
+  fontSize: "1.2rem",
+  fontWeight: 650,
+  lineHeight: 1.25,
+  letterSpacing: "-0.02em",
+};
 export default function ImageCheck({
   file,
   onFile,
@@ -143,12 +171,17 @@ export default function ImageCheck({
             <Accordion
               disableGutters
               elevation={0}
-              sx={{ mt: 3, border: 1, borderColor: "divider" }}
+              sx={{ ...reviewAccordionStyles, mt: 3 }}
             >
-              <AccordionSummary expandIcon={<ExpandMore />}>
-                Product details (optional)
+              <AccordionSummary
+                expandIcon={<ExpandMore />}
+                sx={reviewAccordionSummaryStyles}
+              >
+                <Typography component="span" sx={reviewAccordionTitleStyles}>
+                  Product details (optional)
+                </Typography>
               </AccordionSummary>
-              <AccordionDetails>
+              <AccordionDetails sx={{ p: { xs: 2, sm: 2.5 } }}>
                 <Stack spacing={2}>
                   {[
                     ["productName", "Product name", 300],
@@ -171,12 +204,17 @@ export default function ImageCheck({
             <Accordion
               disableGutters
               elevation={0}
-              sx={{ mt: 2, border: 1, borderColor: "divider" }}
+              sx={{ ...reviewAccordionStyles, mt: 2 }}
             >
-              <AccordionSummary expandIcon={<ExpandMore />}>
-                View label text
+              <AccordionSummary
+                expandIcon={<ExpandMore />}
+                sx={reviewAccordionSummaryStyles}
+              >
+                <Typography component="span" sx={reviewAccordionTitleStyles}>
+                  View label text
+                </Typography>
               </AccordionSummary>
-              <AccordionDetails>
+              <AccordionDetails sx={{ p: { xs: 2, sm: 2.5 } }}>
                 <Typography
                   variant="body2"
                   sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
