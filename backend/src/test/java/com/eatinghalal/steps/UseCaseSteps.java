@@ -47,6 +47,7 @@ public class UseCaseSteps {
   private Response response;
   private Product selected;
   private UUID selectedEntry;
+  private UUID selectedAssessment;
   private String assessmentQuery = "";
   private byte[] packagingImage;
 
@@ -295,7 +296,10 @@ public class UseCaseSteps {
 
   @Given("stored halal assessments are available")
   public void storedAvailable() {
-    assessed(product("Haribo Goldbears"), "Halal");
+    selected = product("Haribo Goldbears");
+    assessed(selected, "Halal");
+    selectedAssessment =
+        assessments.findFirstByProductIdOrderByVersionDesc(selected.id).orElseThrow().id;
   }
 
   @Given("no stored assessment matches {string}")
@@ -315,8 +319,30 @@ public class UseCaseSteps {
   @When("the admin selects a matching stored assessment")
   public void adminSelect() {
     assertEquals(200, response.statusCode());
-    String id = response.jsonPath().getString("[0].id");
-    response = request().get("/api/admin/assessments/" + id);
+    selectedAssessment = UUID.fromString(response.jsonPath().getString("[0].id"));
+    response = request().get("/api/admin/assessments/" + selectedAssessment);
+  }
+
+  @When("the admin deletes a matching stored assessment")
+  public void adminDeletesAssessment() {
+    assertEquals(200, response.statusCode());
+    selectedAssessment = UUID.fromString(response.jsonPath().getString("[0].id"));
+    selected =
+        products
+            .findById(UUID.fromString(response.jsonPath().getString("[0].product.id")))
+            .orElseThrow();
+    response = mutation().delete("/api/admin/assessments/" + selectedAssessment);
+  }
+
+  @Then("the system removes the selected stored assessment")
+  public void selectedAssessmentRemoved() {
+    assertEquals(204, response.statusCode());
+    assertFalse(assessments.existsById(selectedAssessment));
+  }
+
+  @Then("the assessed product remains stored")
+  public void assessedProductRemains() {
+    assertTrue(products.existsById(selected.id));
   }
 
   @Then("the system displays the selected product details")
@@ -374,10 +400,20 @@ public class UseCaseSteps {
     response = request().get("/api/admin/assessments");
   }
 
+  @When("the user attempts to delete the stored assessment")
+  public void ordinaryUserDeletesAssessment() {
+    response = mutation().delete("/api/admin/assessments/" + selectedAssessment);
+  }
+
   @Then("the system denies access to the stored assessments")
   public void denies() {
     assertEquals(403, response.statusCode());
     assertFalse(response.asString().contains("justification"));
+  }
+
+  @Then("the selected stored assessment remains unchanged")
+  public void selectedAssessmentRemains() {
+    assertTrue(assessments.existsById(selectedAssessment));
   }
 
   @Given("the shopping list database is available")
