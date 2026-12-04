@@ -47,15 +47,7 @@ The save dialog fills the screen below 600 pixels. Account and save dialogs resp
 
 Desktop captures use a 1440 × 1000 viewport. Mobile captures use 390 × 844, with longer screens continuing vertically.
 
-- [Product check](mockups/check-desktop.png) and [mobile product check](mockups/check-mobile.png)
-- [Search results](mockups/results-desktop.png) and [no results](mockups/empty-desktop.png)
-- [Assessment](mockups/assessment-desktop.png) and [mobile assessment](mockups/assessment-mobile.png)
-- [Stored Halal assessment](mockups/halal-desktop.png) and [temporary assessment](mockups/temporary-desktop.png)
-- [Image selection](mockups/image-desktop.png), [ingredient review](mockups/review-desktop.png), and [mobile ingredient review](mockups/review-mobile.png)
-- [Explicit save](mockups/save-desktop.png) and [mobile explicit save](mockups/save-mobile.png)
-- [Shopping list](mockups/list-desktop.png) and [mobile shopping list](mockups/list-mobile.png)
-- [Admin review](mockups/admin-desktop.png) and [mobile admin review](mockups/admin-mobile.png)
-- [Sign-in dialog](mockups/account-desktop.png)
+The desktop captures are previewed in the [project README](../../README.md#screenshots-of-frontend). The mobile captures remain available in the [mockup folder](mockups/).
 
 The captures contain deterministic illustrative product data and do not imply a real verdict for a commercial product. They can be regenerated from the running frontend with [capture-doc-mockups.mjs](../../frontend/scripts/capture-doc-mockups.mjs); the script intercepts [API](../Glossary.md#api) requests locally and does not write application data.
 
