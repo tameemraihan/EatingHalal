@@ -39,7 +39,7 @@ The application is scoped exclusively to **packaged food products** — restaura
 
 Actors of this application are:
 - **Users** — individuals seeking halal product information
-- **Admins** — authorised users who search and review stored halal assessment results
+- **Admins** — authorised users who search, review, and delete stored halal assessment results
 - **External Services** — third-party product-data and language-model [APIs](Glossary.md#api) used to process product information
 
 The system scope includes:
@@ -48,7 +48,7 @@ The system scope includes:
 * **Halal Assessment:**
   The system normalises product information from external [APIs](Glossary.md#api) or [OCR](Glossary.md#ocr) processing, evaluates the product, and displays a halal status with supporting rationale.
 * **Assessment Administration:**
-  Admins can search by product name, filter returned results by status, and review stored halal assessment results.
+  Admins can search by product name, filter returned results by status, review stored halal assessment results, and delete a selected assessment after confirmation.
 * **Shopping List:**
   Users can maintain a personal saved list of products with a current stored Halal assessment for reference during shopping.
 
@@ -155,7 +155,7 @@ When no matching product is found, the user can upload a product-packaging photo
 
 #### 3.1.4 [UC04](./use-cases/UC04-manage-stored-halal-assessment-results.md) — Manage Stored Halal Assessment Results
 
-An authorised Admin searches stored assessment results by product name and filters the returned results by status in the interface. The Admin can open a read-only detail view containing the associated product details, halal status, and justification.
+An authorised Admin searches stored assessment results by product name and filters the returned results by status in the interface. The Admin can open a detail view containing the associated product details, halal status, and justification, then delete the selected assessment after explicit confirmation. Deletion retains the product and any shopping-list entries.
 
 [Use case specification](./use-cases/UC04-manage-stored-halal-assessment-results.md)
 
@@ -224,7 +224,7 @@ The implemented user interfaces are:
 - **Search Results Page** — displays matching products returned from hosted and external data sources
 - **Photo Upload Page** — allows users to upload a product packaging photo for [OCR](Glossary.md#ocr)-based analysis
 - **Halal Assessment Page** — displays the halal verdict and supporting justification for a product
-- **Stored Assessments Page** — allows authorised Admins to search by product name, filter the returned results by status, and review stored assessment results
+- **Stored Assessments Page** — allows authorised Admins to search by product name, filter returned results by status, review stored assessment results, and delete a selected assessment after confirmation
 - **Shopping List Page** — displays all products saved by the user with their halal verdicts
 
 #### 3.9.2 Hardware Interfaces
