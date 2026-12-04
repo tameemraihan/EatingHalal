@@ -1,34 +1,52 @@
 @startuml
 !pragma layout smetana
 skinparam shadowing false
-title EatingHalal — verified local demo deployment
-node "Development computer" <<device>> {
-  node "Chrome / modern web browser" <<executionEnvironment>> as Browser {
-    artifact "React client assets" as Client
-  }
-  node "Java runtime" <<executionEnvironment>> as Java {
-    node "Embedded Tomcat :8080" <<executionEnvironment>> as Tomcat {
-      artifact "EatingHalal Spring Boot application" as Backend
+title EatingHalal — verified public deployment
+
+actor User
+cloud "GitHub Actions" as Actions
+cloud "OpenAI API" as OpenAI
+cloud "Open Food Facts" as OFF
+
+node "Google Cloud e2-micro VM" <<device>> as VM {
+  node "Nginx :443" <<executionEnvironment>> as Nginx
+  node "systemd" <<executionEnvironment>> as Systemd {
+    node "Java 21 / embedded Tomcat\n127.0.0.1:8080" <<executionEnvironment>> as Java {
+      artifact "Checked Spring Boot JAR" as Jar
       artifact "Built React assets /static" as Static
     }
+    node "Native PostgreSQL 16\n127.0.0.1:5432" <<executionEnvironment>> as PG {
+      database "Persistent application database" as Database
+    }
   }
-  node "PostgreSQL server\nlocal demo: random loopback port" <<executionEnvironment>> as PG {
-    database "Persistent demo database" as Database
+  folder "/opt/eatinghalal" as Runtime {
+    artifact "incoming checked artifact" as Incoming
+    artifact "current and previous releases" as Releases
+    artifact "protected application.env" as Env
   }
+  artifact "root-owned activation helper" as Helper
 }
-node "Open Food Facts service" <<external>> as OFF
-Browser -- Tomcat : HTTP loopback :8080\nHTML / JS / CSS / JSON
-Java -- PG : JDBC on loopback
-Java -- OFF : HTTPS :443\nonly if explicitly enabled
-Static ..> Client : delivered to browser
-Backend ..> Database : schema applied by Flyway
-note bottom of PG
-Docker Compose alternative: PostgreSQL 16 on :5432.
-Verified native demo/tests: PostgreSQL 14.15.
-Both use real PostgreSQL, not an in-memory replacement.
+
+User --> Nginx : HTTPS / domain
+Nginx --> Java : HTTP loopback :8080
+Java --> PG : JDBC loopback :5432
+Java --> OpenAI : HTTPS / Structured Outputs
+Java --> OFF : HTTPS / optional lookup
+Actions --> Incoming : SCP over verified SSH
+Actions --> Helper : restricted sudo activation
+Helper --> Releases : commit + checksum validation
+Helper --> Systemd : restart and health check
+Env ..> Java : runtime secrets
+Jar ..> Database : Flyway migrations
+Static ..> User : HTML / JS / CSS
+
+note bottom of Actions
+Frontend and backend checks run on GitHub-hosted runners.
+The VM receives compiled artifacts and runs no build toolchain.
 end note
-note bottom of Browser
-Local only: no publicly reachable deployment.
-No CI/CD pipeline was executed.
+
+note bottom of VM
+Only SSH, HTTP and HTTPS are public.
+PostgreSQL and Spring Boot remain on loopback.
 end note
 @enduml
