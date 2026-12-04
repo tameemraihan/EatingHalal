@@ -918,6 +918,12 @@ public class UseCaseSteps {
     Response imageResponse = request().get(imageUrl);
     assertEquals(200, imageResponse.statusCode());
     assertEquals("image/png", imageResponse.contentType());
+    assertTrue(imageResponse.asByteArray().length > 0);
+  }
+
+  @Then("the saved images are available as a gallery and full-size views")
+  public void savedImagesAreAvailableForDisplay() {
+    UUID productId = UUID.fromString(response.path("product.id"));
     Response galleryResponse = request().get("/api/products/" + productId + "/images");
     assertEquals(200, galleryResponse.statusCode());
     assertEquals(List.of("FRONT", "PACKAGING"), galleryResponse.path("role"));
@@ -927,7 +933,6 @@ public class UseCaseSteps {
             "/api/products/" + productId + "/images/packaging"),
         galleryResponse.path("url"));
     assertEquals(200, request().get("/api/products/" + productId + "/images/packaging").statusCode());
-    assertTrue(imageResponse.asByteArray().length > 0);
   }
 
   @When("the user attempts to save an incomplete image product submission")

@@ -165,6 +165,38 @@ test("Search, assessment, personal CRUD and admin review", async ({ page }) => {
     page.getByText("Stored assessment", { exact: true }),
   ).toBeVisible();
   expect(saveRequests).toHaveLength(1);
+  await expect(
+    page.getByRole("img", { name: "Example Oat Biscuits" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Product images" }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "View front view full size" })
+    .click();
+  await expect(
+    page.getByRole("dialog", { name: "Front view" }),
+  ).toBeVisible();
+  await page
+    .getByRole("dialog", { name: "Front view" })
+    .getByRole("button", { name: "Close" })
+    .click();
+  await signOut(page, "demo");
+  await signIn(page, "admin");
+  await page.getByRole("tab", { name: "Admin", exact: true }).click();
+  await page.getByLabel("Search assessments").fill("Example Oat Biscuits");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  const savedAssessment = page
+    .getByRole("row")
+    .filter({ hasText: "Example Oat Biscuits" })
+    .first();
+  await expect(
+    savedAssessment.getByRole("img", { name: "Example Oat Biscuits" }),
+  ).toBeVisible();
+  await savedAssessment.getByRole("button", { name: /^Review / }).click();
+  await expect(
+    page.getByRole("heading", { name: "Product images" }),
+  ).toBeVisible();
   expect(runtimeErrors).toEqual([]);
 });
 
