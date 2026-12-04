@@ -48,7 +48,7 @@ Halal means permissible, lawful, and clean under Islamic dietary guidelines. The
 At [step 2 of the basic flow](#21-basic-flow), no stored assessment exists for the selected product.
 
 1. The system normalises the product data already stored for the selected product into the canonical format used by the halal assessment pipeline. This format is also used for data reviewed after an [uploaded product photo (UC03)](UC03-upload-product-photo.md).
-2. OpenAI assesses the canonical product information using the versioned assessment prompt and response schema.
+2. OpenAI assesses the canonical product information using the [documented assessment prompt](../prompts/#2-halal-assessment-prompt), whose executable definition is in the [`LanguageModelPipeline` source](../../backend/src/main/java/com/eatinghalal/service/LanguageModelPipeline.java#L55-L73), and the strict response schema.
 3. The backend validates the response shape, verdict, confidence, limitations, formatted ingredients and quoted ingredient evidence. Invalid output receives one constrained retry and continued failure produces no assessment.
 4. The system stores the validated assessment in the assessment-results database.
 5. The flow resumes at [step 4 of the basic flow](#21-basic-flow).
