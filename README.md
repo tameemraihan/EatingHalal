@@ -17,14 +17,30 @@ A web application that helps users determine whether packaged food products comp
 
 ## Project Documentation
 
+- [Architecture](docs/architecture/)
+  - [Data Stewardship](docs/architecture/DataStewardship.md)
+  - [Software Architecture Document](docs/architecture/SoftwareArchitectureDocument.md)
+- [Deployment](deploy/)
+  - [Overview](deploy/README.md)
+  - [Setup and Activation](deploy/SETUP.md)
+- [Frontend](docs/ui/)
+  - [Design and Implementation](docs/ui/README.md)
+  - [Screenshots](#screenshots-of-frontend)
 - [Glossary](docs/Glossary.md)
-- [Software Architecture Document](docs/architecture/SoftwareArchitectureDocument.md)
-- [Data responsibilities](docs/architecture/DataStewardship.md)
-- [Setup and running the local demo](docs/setup/local-demo.md)
-- [GitHub Actions checks and deployment setup](docs/setup/github-actions.md)
-- [Deployment folder: artifact flow and complete server instructions](deploy/README.md)
-- [Frontend design and review notes](docs/ui/README.md)
-- [Weekly submissions](docs/submissions/README.md)
+- [Recorded Test Videos](docs/assets/videos/)
+  - [Cucumber Acceptance Tests](docs/assets/videos/cucumber-tests.mp4)
+  - [System Use-Case Demo](docs/assets/videos/system-use-case-demo.mp4)
+- [Setup](docs/setup/)
+  - [GitHub Actions](docs/setup/github-actions.md)
+  - [Local Demo](docs/setup/local-demo.md)
+- [Software Requirements Specification](docs/SoftwareRequirementsSpecification.md)
+- [Use Cases](docs/use-cases/)
+  - [Overview](docs/use-cases/README.md)
+  - [UC01 — Search for a Product](docs/use-cases/UC01-search-product.md)
+  - [UC02 — View Halal Status of a Product](docs/use-cases/UC02-view-halal-status.md)
+  - [UC03 — Upload Product Packaging Photo](docs/use-cases/UC03-upload-product-photo.md)
+  - [UC04 — Manage Stored Halal Assessment Results](docs/use-cases/UC04-manage-stored-halal-assessment-results.md)
+  - [UC05 — Manage Shopping List](docs/use-cases/UC05-manage-shopping-list.md)
 
 ## Implementation Status
 
@@ -67,3 +83,20 @@ The reset runner requires explicit permission and refuses any external database 
 
 - [EatingHalal Blog](https://eatinghalal2.wordpress.com)
 - [GitHub Repository](https://github.com/tameemraihan/EatingHalal)
+
+## Screenshots of Frontend
+
+<p>
+<a href="docs/ui/mockups/check-desktop.png"><img src="docs/ui/mockups/check-desktop.png" alt="Product check" width="180"></a>
+<a href="docs/ui/mockups/results-desktop.png"><img src="docs/ui/mockups/results-desktop.png" alt="Search results" width="180"></a>
+<a href="docs/ui/mockups/empty-desktop.png"><img src="docs/ui/mockups/empty-desktop.png" alt="No search results" width="180"></a>
+<a href="docs/ui/mockups/assessment-desktop.png"><img src="docs/ui/mockups/assessment-desktop.png" alt="Mashbooh assessment" width="180"></a>
+<a href="docs/ui/mockups/halal-desktop.png"><img src="docs/ui/mockups/halal-desktop.png" alt="Halal assessment" width="180"></a>
+<a href="docs/ui/mockups/temporary-desktop.png"><img src="docs/ui/mockups/temporary-desktop.png" alt="Temporary assessment" width="180"></a>
+<a href="docs/ui/mockups/image-desktop.png"><img src="docs/ui/mockups/image-desktop.png" alt="Image selection" width="180"></a>
+<a href="docs/ui/mockups/review-desktop.png"><img src="docs/ui/mockups/review-desktop.png" alt="Ingredient review" width="180"></a>
+<a href="docs/ui/mockups/save-desktop.png"><img src="docs/ui/mockups/save-desktop.png" alt="Explicit save" width="180"></a>
+<a href="docs/ui/mockups/list-desktop.png"><img src="docs/ui/mockups/list-desktop.png" alt="Shopping list" width="180"></a>
+<a href="docs/ui/mockups/admin-desktop.png"><img src="docs/ui/mockups/admin-desktop.png" alt="Admin review" width="180"></a>
+<a href="docs/ui/mockups/account-desktop.png"><img src="docs/ui/mockups/account-desktop.png" alt="Sign-in dialog" width="180"></a>
+</p>
