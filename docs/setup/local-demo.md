@@ -53,16 +53,18 @@ External lookup is off by default for deterministic local demos. Set OFF_ENABLED
 ## Demonstrate [CRUD](../Glossary.md#crud)
 
 1. Sign in as demo.
-2. Search Demo Oat Drink and open its stored assessment.
+2. Search Demo Oat Drink and open its stored assessment. Verify its available front image is shown with the product details.
 3. Add it to the list: Create.
 4. View the list: Read.
 5. Set quantity to 3 and save: Update.
 6. Refresh, or restart the server, and verify the quantity remains.
 7. Sign in as other and verify that list is empty.
 8. Return to demo and remove the product: Delete.
-9. Sign in as admin to search, review, and delete a selected stored assessment after confirmation.
+9. Sign in as admin to search stored assessments. Verify each available product image appears in the results, then review and delete a selected stored assessment after confirmation.
 10. Search for a missing product, open the packaging panel, and select a [JPEG](../Glossary.md#jpeg), [PNG](../Glossary.md#png) or WebP image from the gallery or camera. Review the extracted fields and request an assessment; verify it is labelled temporary and not saved.
 11. To test explicit persistence, choose Save, provide the mandatory name, description and front view, reuse the packaging-information image, optionally add an extra view, and submit while signed in.
+12. Open the saved product details. Verify the larger front image is shown, the gallery follows the product information, and each thumbnail opens its full-size image.
+13. With Open Food Facts enabled and available, repeat the same product-name search. Verify provider choices and images remain visible and reopening a previously assessed provider product returns its stored assessment.
 
 Synthetic verdicts demonstrate the software, not real halal certification. Administrators may review and delete a selected stored assessment after confirmation; the associated product and shopping-list entries remain stored.
 
