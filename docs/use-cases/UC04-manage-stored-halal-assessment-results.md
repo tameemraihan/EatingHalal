@@ -17,13 +17,11 @@
 4. [Preconditions](#4-preconditions)
 5. [Postconditions](#5-postconditions)
 6. [Extension Points](#6-extension-points)
-   - [6.1 Stored Assessment Displayed](#61-stored-assessment-displayed)
-
-> Implementation status: Implemented: admin-only search, listing and detail review; read-only as specified. See [the project README](../../README.md#implementation-status).
+   - [6.1 Assessment Review Complete](#61-assessment-review-complete)
 
 ## 1. Brief Description
 
-An **Admin** manages previously stored halal assessment results. The Admin opens the stored assessments, applies search criteria and filters, reviews the matching results, and selects one assessment to view its product details, halal status, and justification. If no assessment matches the search criteria, the system informs the Admin. The Admin may refine the search and repeat the query.
+An **Admin** reviews previously stored halal assessment results. The Admin opens the stored assessments, searches by product name, optionally filters the returned results by status, and selects one assessment to view its product details, halal status, and justification. If no assessment matches the product-name query and selected status, the system informs the Admin. The Admin may refine the search and repeat the query. This use case does not edit or delete assessments.
 
 **Primary actor:** Admin<br>
 **Trigger:** The Admin needs to find and review a stored halal assessment.
@@ -33,15 +31,12 @@ An **Admin** manages previously stored halal assessment results. The Admin opens
 ### 2.1 Basic Flow
 
 1. The Admin opens the stored assessments.
-2. The system retrieves the stored assessments from the assessment-results database.
-3. The system displays the stored assessments and available filters.
-4. The Admin specifies search criteria and filters.
-<a id="basic-flow-step-5"></a>
-5. The system queries the stored assessments using the specified criteria.
+2. The system retrieves up to 30 recent assessments matching the current product-name query from the assessment-results database. The initial query is empty.
+3. The system displays the returned assessments, a product-name search field, and a status filter.
+4. The Admin enters a product-name query and selects a status or all statuses.
+5. The system queries stored assessments by product name and filters the returned results by the selected status in the interface.
 6. The system displays the matching assessments.
-<a id="basic-flow-step-7"></a>
 7. The Admin reviews the results.
-<a id="basic-flow-step-8"></a>
 8. The Admin selects a stored assessment.
 9. The system retrieves the selected stored assessment from the assessment-results database.
 10. The system prepares the product details, halal status, and justification.
@@ -52,22 +47,22 @@ An **Admin** manages previously stored halal assessment results. The Admin opens
 
 #### 2.2.1 No Matching Assessments Found
 
-At [step 5 of the basic flow](#basic-flow-step-5), no stored assessment matches the specified criteria.
+At [step 5 of the basic flow](#21-basic-flow), no stored assessment matches the product-name query and selected status.
 
 1. The system displays a no-results message.
 2. The Admin reviews the message.
-3. The flow continues at [step 7 of the basic flow](#basic-flow-step-7).
+3. The flow continues at [step 7 of the basic flow](#21-basic-flow).
 
 #### 2.2.2 Refine Search
 
-After [step 7 of the basic flow](#basic-flow-step-7), the Admin chooses to refine the search.
+After [step 7 of the basic flow](#21-basic-flow), the Admin chooses to refine the search.
 
-1. The Admin updates the search criteria and filters.
-2. The flow resumes at [step 5 of the basic flow](#basic-flow-step-5).
+1. The Admin updates the product-name query or status filter.
+2. The flow resumes at [step 5 of the basic flow](#21-basic-flow).
 
 #### 2.2.3 No Assessment Selected
 
-After [step 7 of the basic flow](#basic-flow-step-7), the Admin does not select an assessment.
+After [step 7 of the basic flow](#21-basic-flow), the Admin does not select an assessment.
 
 1. The system ends the use case without displaying an individual stored assessment.
 
@@ -85,7 +80,7 @@ Only authorised Admin users shall be able to open, search, and view stored asses
 
 ### 3.2 Search and Filtering
 
-The system shall display the available filters and use the search criteria supplied by the Admin when querying stored assessments.
+The backend shall return at most 30 assessments whose product names contain the supplied text, ordered by assessment time from newest to oldest. The interface shall apply the selected Halal, Haram, Mashbooh, Unknown, or all-status filter to those returned results.
 
 ### 3.3 Assessment Detail
 
@@ -104,6 +99,6 @@ For a selected assessment, the system shall display the associated product detai
 
 ## 6. Extension Points
 
-### 6.1 Stored Assessment Displayed
+### 6.1 Assessment Review Complete
 
-After the system displays a stored assessment, the Admin may continue to a related administrative use case, such as reviewing or correcting stored product information.
+After the system displays a stored assessment, the Admin may return to the stored-assessment list. No correction, deletion, or other administrative extension is implemented.
