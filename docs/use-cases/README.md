@@ -4,18 +4,13 @@ This directory contains the use-case specifications for EatingHalal. Each file c
 
 ## Use Cases
 
-| ID | Use Case | Status |
+| [ID](../Glossary.md#id) | Use Case | Status |
 |---|---|---|
-| [UC01](UC01-search-product.md) | Search for a Product | This semester |
-| [UC02](UC02-view-halal-status.md) | View Halal Status of a Product | This semester |
-| [UC03](UC03-upload-product-photo.md) | Upload Product Packaging Photo | This semester |
-| [UC04](UC04-manage-stored-halal-assessment-results.md) | Manage Stored Halal Assessment Results (Admin) | This semester |
-| [UC05](UC05-manage-shopping-list.md) | Manage Shopping List | This semester |
-| UC06 | Manage Uploaded Product Photos (Admin) | Later phase |
-| UC07 | Manage Community Features | Later phase |
-| UC08 | Manage User Profile | Later phase |
-
-Implementation coverage and explicitly pending flows are tracked in [the project README](../../README.md#implementation-status).
+| [UC01](UC01-search-product.md) | Search for a Product | Implemented |
+| [UC02](UC02-view-halal-status.md) | View Halal Status of a Product | Implemented |
+| [UC03](UC03-upload-product-photo.md) | Upload Product Packaging Photo | Implemented |
+| [UC04](UC04-manage-stored-halal-assessment-results.md) | Manage Stored Halal Assessment Results (Admin) | Implemented |
+| [UC05](UC05-manage-shopping-list.md) | Manage Shopping List | Implemented |
 
 ## Naming Convention
 
@@ -25,7 +20,7 @@ Files follow the pattern:
 UC<NN>-<kebab-case-use-case-name>.md
 ```
 
-Assets (PlantUML source and rendered PNG) follow the same base name and live in:
+Assets (PlantUML source and rendered [PNG](../Glossary.md#png)) follow the same base name and live in:
 
 ```
 docs/assets/plantuml-code/UC<NN>-<kebab-case-use-case-name>.puml
