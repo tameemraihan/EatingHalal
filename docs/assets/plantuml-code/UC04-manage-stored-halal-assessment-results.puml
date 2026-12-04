@@ -5,58 +5,44 @@ title Manage Stored Halal Assessment Results
 |Admin|
 start
 :Open stored assessments;
+:Enter product-name query
+and choose status;
 
 |System|
-:Retrieve up to 30 recent assessments
-matching the product-name query;
+:Retrieve and filter recent assessments;
 
 note right
   Assessment Results DB
 end note
 
-:Display assessments, product-name
-search and status filter;
+:Display matching assessments
+or no-results feedback;
 
 |Admin|
-repeat
-  :Enter product-name query
-  and choose status;
+:Select and review a stored assessment;
 
+|System|
+:Display product details, Halal status
+and justification;
+
+|Admin|
+:Choose whether to delete
+the selected assessment;
+
+if (Deletion confirmed?) then (Yes)
   |System|
-  :Query assessments by product name;
-  :Filter returned results by status;
+  :Delete the selected assessment;
 
   note right
-    Assessment Results DB
+    Product and shopping-list
+    records remain stored
   end note
 
-  if (Matching assessments found?) then (Yes)
-    :Display matching assessments;
-  else (No)
-    :Display no results message;
-  endif
-
-  |Admin|
-  :Review results;
-
-repeat while (Refine search?) is (Yes) not (No)
-
-if (Assessment selected?) then (Yes)
-  :Select stored assessment;
-
-  |System|
-  :Retrieve stored assessment;
-
-  note right
-    Assessment Results DB
-  end note
-
-  :Prepare product details,
-  Halal status and justification;
-
-  |Admin|
-  :View stored assessment;
+  :Confirm deletion and
+  return to results;
 else (No)
+  |System|
+  :Keep the stored assessment;
 endif
 
 stop

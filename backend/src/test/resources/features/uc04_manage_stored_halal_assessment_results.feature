@@ -29,7 +29,22 @@ Feature: Manage stored halal assessment results
     When the admin refines the search to "Haribo Goldbears"
     Then the system displays the matching assessments
 
+  Scenario: Delete a stored assessment
+    Given an authorised admin opens the stored assessments
+    And stored halal assessments are available
+    When the admin searches for assessments matching "Haribo"
+    And the admin deletes a matching stored assessment
+    Then the system removes the selected stored assessment
+    And the assessed product remains stored
+
   Scenario: Prevent unauthorised access to stored assessments
     Given an unauthorised user attempts to open the stored assessments
     When the user requests the stored assessments
     Then the system denies access to the stored assessments
+
+  Scenario: Prevent an unauthorised user from deleting an assessment
+    Given stored halal assessments are available
+    And an unauthorised user attempts to open the stored assessments
+    When the user attempts to delete the stored assessment
+    Then the system denies access to the stored assessments
+    And the selected stored assessment remains unchanged

@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ThemeProvider } from "@mui/material";
 import { expect, test, vi } from "vitest";
@@ -7,6 +7,7 @@ import Assessment from "../../src/pages/Assessment.jsx";
 import { theme } from "../../src/theme.js";
 
 const assessment = {
+  id: "assessment",
   product: {
     id: "product",
     name: "Example biscuits",
@@ -71,4 +72,32 @@ test("prohibited evidence is identified and a non-Halal result cannot be added",
   expect(
     screen.queryByRole("button", { name: "Add to shopping list" }),
   ).not.toBeInTheDocument();
+});
+
+test("an admin must confirm before deleting a stored assessment", async () => {
+  const onDelete = vi.fn();
+  show(
+    { ...assessment, persisted: true },
+    { admin: true, onDelete, session: { username: "admin", admin: true } },
+  );
+  expect(
+    screen.queryByRole("button", { name: "Add to shopping list" }),
+  ).not.toBeInTheDocument();
+  await userEvent.click(
+    screen.getByRole("button", { name: "Delete assessment" }),
+  );
+  let dialog = screen.getByRole("dialog", {
+    name: "Delete stored assessment?",
+  });
+  await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+  expect(onDelete).not.toHaveBeenCalled();
+
+  await userEvent.click(
+    screen.getByRole("button", { name: "Delete assessment" }),
+  );
+  dialog = screen.getByRole("dialog", { name: "Delete stored assessment?" });
+  await userEvent.click(
+    within(dialog).getByRole("button", { name: "Delete assessment" }),
+  );
+  expect(onDelete).toHaveBeenCalledWith("assessment");
 });
