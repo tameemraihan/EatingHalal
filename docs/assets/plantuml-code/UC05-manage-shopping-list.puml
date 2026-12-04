@@ -11,78 +11,29 @@ skinparam activity {
 
 |User|
 start
+:Open the personal shopping list;
 
-fork
-  :Open shopping list;
+|System|
+:Retrieve and display saved products,
+quantities and current statuses;
 
-  |System|
-  :Retrieve user's saved products;
+|User|
+:Review the list and choose to change
+a quantity, remove an item, clear the list
+or open a product assessment;
 
-  if (Shopping list empty?) then (yes)
-    :Inform user that the
-    shopping list is empty;
-    stop
-  else (no)
-    :Display shopping list
-    with product names
-    and halal statuses;
+|System|
+:Validate and apply the authorised action;
+note right
+  If the action cannot be completed,
+  explain the issue and leave the
+  stored shopping list unchanged.
+end note
+:Display the updated list and feedback;
 
-    |User|
-    if (Action?) then (Remove product)
-      :Select product to remove;
-
-      |System|
-      :Remove selected product
-      from shopping list;
-      :Confirm removal to user;
-      :Display updated shopping list;
-      stop
-    else if (Action?) then (Change quantity)
-      :Enter quantity from 1 to 999;
-      |System|
-      :Check authenticated ownership;
-      if (Valid quantity and own entry?) then (yes)
-        :Persist changed quantity;
-        :Confirm and show updated list;
-      else (no)
-        :Reject without changing stored data;
-      endif
-      stop
-    else if (Action?) then (Clear list)
-      |System|
-      :Remove all products
-      from shopping list;
-      :Confirm list cleared to user;
-      :Inform user that the
-      shopping list is empty;
-      stop
-    else (Done)
-      stop
-    endif
-  endif
-
-fork again
-  :View halal assessment result
-  (UC02);
-
-  |User|
-  :Choose to add product
-  to shopping list;
-
-  |System|
-  :Verify current Halal assessment
-and authenticated user;
-  if (Product already on list?) then (yes)
-    :Inform user product is
-    already on shopping list;
-    stop
-  else (no)
-    :Save product to
-    shopping list;
-    :Confirm product added to user;
-    stop
-  endif
-
-end fork
+|User|
+:Optionally continue to a product assessment
+to review it or add another eligible product;
+stop
 
 @enduml
