@@ -1,4 +1,5 @@
-@startuml UseCase2_View_Halal_Status_Activity
+@startuml
+!pragma layout smetana
 
 title View Halal Status of a Product
 
@@ -20,19 +21,18 @@ for a stored halal assessment;
 if (Stored assessment exists?) then (yes)
   :Retrieve stored assessment;
 else (no)
-|External Product Data Sources|
-:Provide required product data;
-
 |System|
-:Normalise selected product data
-to the canonical assessment format;
+:Normalise the selected product's
+already stored data to the
+canonical assessment format;
 note right
   Certifications
   Ingredients
   Manufacturer
   Country of Origin
 end note
-:Run halal assessment pipeline;
+:Run versioned halal
+assessment pipeline;
 
   if (Assessment completed?) then (yes)
     :Store assessment result

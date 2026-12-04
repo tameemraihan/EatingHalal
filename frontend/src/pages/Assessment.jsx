@@ -263,7 +263,9 @@ export default function Assessment({
               </Typography>
             </Box>
           </Box>
-          <Divider sx={{ my: 2 }} />
+          {(!assessment.persisted || assessment.verdict === "Halal") && (
+            <Divider sx={{ my: 2 }} />
+          )}
           {!assessment.persisted ? (
             <>
               <Button
@@ -289,11 +291,7 @@ export default function Assessment({
                   ? "Add to shopping list"
                   : "Sign in to add to your list"}
             </Button>
-          ) : (
-            <Typography variant="body2" color="text.secondary">
-              Shopping lists accept products with a stored Halal assessment.
-            </Typography>
-          )}
+          ) : null}
         </Paper>
       </Box>
     </section>

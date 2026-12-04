@@ -30,7 +30,7 @@
 ## 1. Introduction
 
 ### 1.1 Purpose
-This Software Requirements Specification (SRS) describes all specifications for the application "EatingHalal". It includes an overview of this project and its vision, detailed information about the planned features, and the boundary conditions of the development process.
+This Software Requirements Specification ([SRS](Glossary.md#srs)) describes all specifications for the application "EatingHalal". It includes an overview of this project and its vision, detailed information about the planned features, and the boundary conditions of the development process.
 
 ### 1.2 Scope
 EatingHalal is a web application that helps users determine whether packaged food products comply with Islamic dietary guidelines. Halal is defined as food that is permissible, lawful, and clean according to Islamic dietary guidelines.
@@ -39,38 +39,39 @@ The application is scoped exclusively to **packaged food products** — restaura
 
 Actors of this application are:
 - **Users** — individuals seeking halal product information
-- **Admins** — authorised users who manage stored halal assessment results
-- **External Services** — third-party product-data APIs and OCR/LLM services used to process product information
+- **Admins** — authorised users who search and review stored halal assessment results
+- **External Services** — third-party product-data and language-model [APIs](Glossary.md#api) used to process product information
 
-Planned subsystems are:
+The system scope includes:
 * **Product Lookup:**
   Users can search for a product or upload a photo of its packaging when no matching product is found.
 * **Halal Assessment:**
-  The system normalises product information from external APIs or OCR processing, evaluates the product, and displays a halal status with supporting rationale.
+  The system normalises product information from external [APIs](Glossary.md#api) or [OCR](Glossary.md#ocr) processing, evaluates the product, and displays a halal status with supporting rationale.
 * **Assessment Administration:**
-  Admins can search, review, and manage stored halal assessment results.
+  Admins can search by product name, filter returned results by status, and review stored halal assessment results.
 * **Shopping List:**
-  Users can maintain a personal saved list of halal-approved products for reference during shopping.
-* **Later-Phase Features:**
-  Admins will manage uploaded product photos, while users will manage community features and their user profiles.
+  Users can maintain a personal saved list of products with a current stored Halal assessment for reference during shopping.
 
 ### 1.3 Definitions, Acronyms and Abbreviations
+
+The central [EatingHalal glossary](Glossary.md) provides full forms, project-specific descriptions, and stable link targets for abbreviations used across the documentation.
+
 | Abbreviation | Explanation                         |
 | ------------ | ----------------------------------- |
-| SRS          | Software Requirements Specification |
-| UC           | Use Case                            |
-| UCD          | Overall Use Case Diagram            |
-| n/a          | not applicable                      |
-| tbd          | to be determined                    |
-| API          | Application Programming Interface   |
-| FAQ          | Frequently Asked Questions          |
+| [SRS](Glossary.md#srs)          | Software Requirements Specification |
+| [UC](Glossary.md#uc)           | Use Case                            |
+| [UCD](Glossary.md#ucd)          | Use Case Diagram                    |
+| [n/a](Glossary.md#na)          | not applicable                      |
+| [tbd](Glossary.md#tbd)          | to be determined                    |
+| [API](Glossary.md#api)          | Application Programming Interface   |
+| [FAQ](Glossary.md#faq)          | Frequently Asked Questions          |
 
 ### 1.4 References
 
-| Title                                                                                          | Date       | Publishing organization |
-| -----------------------------------------------------------------------------------------------|:----------:| ----------------------- |
-| [EatingHalal Blog](https://eatinghalal2.wordpress.com)                                         | 01.10.2026 | EatingHalal Team        |
-| [GitHub](https://github.com/tameemraihan/EatingHalal)                                          | 01.10.2026 | EatingHalal Team        |
+| Title | Publishing organization |
+| --- | --- |
+| [EatingHalal Blog](https://eatinghalal2.wordpress.com) | EatingHalal Team |
+| [GitHub](https://github.com/tameemraihan/EatingHalal) | EatingHalal Team |
 
 ### 1.5 Overview
 The following chapter provides an overall description of this project including its vision and [Use Case Diagram](#22-use-case-diagram). The [third chapter](#3-specific-requirements) delivers specific requirements covering functionality, usability, reliability, performance, and design constraints. The [final chapter](#4-supporting-information) contains supporting information.
@@ -89,20 +90,17 @@ The use case diagram is maintained as PlantUML source in [`SoftwareRequirementsS
 #### Actors
 - **User** (Application User)
 - **Admin** (Authorised Assessment Administrator)
-- **External Services** (Product data APIs, OCR, and LLM services)
+- **External Services** (Product-data and language-model [APIs](Glossary.md#api); [OCR](Glossary.md#ocr) runs locally inside EatingHalal)
 
 #### Use Cases
 
 | # | Use Case |
 |---|----------|
-| [UC01](./use-cases/UC01-search-product.md) | [Search for a Product](./use-cases/UC01-search-product.md) — User — This semester |
-| [UC02](./use-cases/UC02-view-halal-status.md) | [View Halal Status of a Product](./use-cases/UC02-view-halal-status.md) — User — This semester |
-| [UC03](./use-cases/UC03-upload-product-photo.md) | [Upload Product Packaging Photo](./use-cases/UC03-upload-product-photo.md) — User — This semester |
-| [UC04](./use-cases/UC04-manage-stored-halal-assessment-results.md) | [Manage Stored Halal Assessment Results](./use-cases/UC04-manage-stored-halal-assessment-results.md) — Admin — This semester |
-| [UC05](./use-cases/UC05-manage-shopping-list.md) | [Manage Shopping List](./use-cases/UC05-manage-shopping-list.md) — User — This semester |
-| UC06 | Manage Uploaded Product Photos — Admin — Later phase |
-| UC07 | Manage Community Features — User — Later phase |
-| UC08 | Manage User Profile — User — Later phase |
+| [UC01](./use-cases/UC01-search-product.md) | [Search for a Product](./use-cases/UC01-search-product.md) — User — Implemented |
+| [UC02](./use-cases/UC02-view-halal-status.md) | [View Halal Status of a Product](./use-cases/UC02-view-halal-status.md) — User — Implemented |
+| [UC03](./use-cases/UC03-upload-product-photo.md) | [Upload Product Packaging Photo](./use-cases/UC03-upload-product-photo.md) — User — Implemented |
+| [UC04](./use-cases/UC04-manage-stored-halal-assessment-results.md) | [Manage Stored Halal Assessment Results](./use-cases/UC04-manage-stored-halal-assessment-results.md) — Admin — Implemented |
+| [UC05](./use-cases/UC05-manage-shopping-list.md) | [Manage Shopping List](./use-cases/UC05-manage-shopping-list.md) — User — Implemented |
 
 ### 2.3 Technology Stack
 The technology we use is:
@@ -114,30 +112,28 @@ Backend:
 Frontend:
 - React
 
-IDE:
+[IDE](Glossary.md#ide):
 -IntelliJ
 
 Project Management:
 - YouTrack
 
 Deployment:
-- Docker Compose for local PostgreSQL
-- Travis CI is planned; no pipeline is implemented
+- Docker Compose or the native helper for local PostgreSQL
+- GitHub Actions checks and gated artifact deployment are prepared; hosted deployment verification remains outstanding
 
 Testing:
 -Cucumber
 -JUnit
 -RestAssured
 
-> Implementation coverage and unimplemented requirements are tracked in [the project README](../README.md#implementation-status). Tool names above describe configured or planned tools, not completed deployment evidence.
-
 ## 3. Specific Requirements
 
 ### 3.1 Functionality
 
-This section describes the eight use cases shown in the [Use Case Diagram](#22-use-case-diagram) and their functionality.
+This section describes the five implemented use cases shown in the [Use Case Diagram](#22-use-case-diagram) and their functionality.
 
-**This semester**, the team will implement [UC01](./use-cases/UC01-search-product.md) through [UC02](./use-cases/UC02-view-halal-status.md), [UC03](./use-cases/UC03-upload-product-photo.md), [UC04](./use-cases/UC04-manage-stored-halal-assessment-results.md), and [UC05](./use-cases/UC05-manage-shopping-list.md):
+**This semester**, the implemented scope comprises [UC01](./use-cases/UC01-search-product.md), [UC02](./use-cases/UC02-view-halal-status.md), [UC03](./use-cases/UC03-upload-product-photo.md), [UC04](./use-cases/UC04-manage-stored-halal-assessment-results.md), and [UC05](./use-cases/UC05-manage-shopping-list.md):
 
 #### 3.1.1 [UC01](./use-cases/UC01-search-product.md) — Search for a Product
 
@@ -147,19 +143,19 @@ The user searches for a packaged food product by entering its name. The system s
 
 #### 3.1.2 [UC02](./use-cases/UC02-view-halal-status.md) — View Halal Status of a Product
 
-Once a product is available, the system checks for a stored assessment. If none exists, it normalises the available product data and runs the halal assessment pipeline. The user is shown a verdict — Halal, Haram, or Mashbooh — with a plain-language justification.
+Once a selected product is stored, the system checks for its latest assessment. If none exists, it normalises the product data already stored for that product and runs the halal assessment pipeline. The user is shown a verdict — Halal, Haram, Mashbooh, or Unknown — with a plain-language justification, ingredient evidence, confidence, and limitations.
 
 [Use case specification](./use-cases/UC02-view-halal-status.md)
 
 #### 3.1.3 [UC03](./use-cases/UC03-upload-product-photo.md) — Upload Product Packaging Photo
 
-When no matching product is found, the user can upload a product-packaging photo. The system validates the file and uses OCR and language-model processing to extract and structure product information for a temporary halal assessment. No image-derived result is stored by default. A signed-in user may explicitly add the product to the database by supplying a mandatory product name and description, a front-view image, a packaging-information image, and an optional third extra image.
+When no matching product is found, the user can upload a product-packaging photo. The system validates the file and uses [OCR](Glossary.md#ocr) and language-model processing to extract and structure product information for a temporary halal assessment. No image-derived result is stored by default. A signed-in user may explicitly add the product to the database by supplying a mandatory product name and description, a front-view image, a packaging-information image, and an optional third extra image.
 
 [Use case specification](./use-cases/UC03-upload-product-photo.md)
 
 #### 3.1.4 [UC04](./use-cases/UC04-manage-stored-halal-assessment-results.md) — Manage Stored Halal Assessment Results
 
-An authorised Admin searches, filters, reviews, and opens stored halal assessment results. The Admin can view the associated product details, halal status, and justification.
+An authorised Admin searches stored assessment results by product name and filters the returned results by status in the interface. The Admin can open a read-only detail view containing the associated product details, halal status, and justification.
 
 [Use case specification](./use-cases/UC04-manage-stored-halal-assessment-results.md)
 
@@ -169,22 +165,8 @@ The authenticated user maintains a personal shopping list by saving products wit
 
 [Use case specification](./use-cases/UC05-manage-shopping-list.md)
 
-**Later phase** use cases are planned but are outside this semester's implementation scope:
-
-#### 3.1.6 UC06 — Manage Uploaded Product Photos
-
-An Admin manages uploaded product photos and their processing status. This includes reviewing submitted photos and handling photos that cannot be processed reliably.
-
-#### 3.1.7 UC07 — Manage Community Features
-
-The user shares product information and reports incorrect product information through community features.
-
-#### 3.1.8 UC08 — Manage User Profile
-
-The user manages account details and application preferences. This use case is planned for a later phase.
-
 ### 3.2 Usability
-We plan on designing the user interface as intuitive and self-explanatory as possible so that any user can determine the halal status of a product without prior training or technical knowledge.
+The implemented responsive interface is designed to make the current-semester workflows understandable without prior training or technical knowledge.
 
 #### 3.2.1 No training time needed
 Our goal is that a user opens the web application and can use the current-semester features without explanation or help. Product search, photo upload, halal-status viewing, and shopping-list management should all be immediately understandable.
@@ -206,7 +188,7 @@ Our goal is to have no loss of user data. Shopping lists and stored halal assess
 The system should be able to handle thousands of concurrent requests. It should also be able to support an unrestricted number of users simultaneously searching for products.
 
 #### 3.4.2 Response Time
-Product lookup results should be returned within 3 seconds under normal load. Photo upload and OCR analysis may take longer but should complete within 10 seconds.
+Product lookup results should be returned within 3 seconds under normal load. Photo upload and [OCR](Glossary.md#ocr) analysis may take longer but should complete within 10 seconds.
 
 ### 3.5 Supportability
 
@@ -214,54 +196,51 @@ Product lookup results should be returned within 3 seconds under normal load. Ph
 We will write code following common clean code standards. Variables, methods, and components will be named clearly by their function. This will keep the codebase readable and make further development easier.
 
 #### 3.5.2 Testing Strategy
-The application will have high test coverage. All critical functionality — including halal assessment logic, API integrations, OCR processing, stored-assessment management, and shopping-list operations — must be covered by unit and integration tests. Bugs should be discoverable and locatable quickly through automated testing.
+The application will have high test coverage. All critical functionality — including halal assessment logic, [API](Glossary.md#api) integrations, [OCR](Glossary.md#ocr) processing, stored-assessment management, and shopping-list operations — must be covered by unit and integration tests. Bugs should be discoverable and locatable quickly through automated testing.
 
 ### 3.6 Design Constraints
 We are aiming for a modern, clean, and responsive web design. Functionality will be kept modular to allow independent development of frontend and backend.
 
 The technology stack is:
-- **Backend:** Java Spring Boot with a RESTful API serving data in JSON format
+- **Backend:** Java Spring Boot with a RESTful [API](Glossary.md#api) serving data in [JSON](Glossary.md#json) format
 - **Frontend:** ReactJS
-- **Communication:** HTTP/HTTPS protocol between frontend and backend
+- **Communication:** [HTTP](Glossary.md#http)/[HTTPS](Glossary.md#https) protocol between frontend and backend
 
 Supported platforms:
 - Any modern web browser (Chrome, Firefox, Safari, Edge)
 - Desktop and mobile browsers
 
 ### 3.7 Online User Documentation and Help System Requirements
-The usage of the application should be as intuitive as possible so it will not need extensive documentation. If the user needs help, a FAQ section will be available within the application covering common questions about halal-status verdicts, product-photo upload, and shopping-list management. Community reporting guidance will be added in the later phase.
+The application currently relies on task labels, validation messages, assessment limitations, and the repository setup documentation. An in-application [FAQ](Glossary.md#faq) is not implemented.
 
 ### 3.8 Purchased Components
-We don't have any purchased components yet. External APIs used for product and ingredient data may require paid tiers as usage scales; these will be listed here when confirmed.
+We don't have any purchased components yet. External [APIs](Glossary.md#api) used for product and ingredient data may require paid tiers as usage scales; these will be listed here when confirmed.
 
 ### 3.9 Interfaces
 
 #### 3.9.1 User Interfaces
-The user interfaces to be implemented are:
+The implemented user interfaces are:
 - **Home / Search Page** — allows users to search for a product by name
 - **Search Results Page** — displays matching products returned from hosted and external data sources
-- **Photo Upload Page** — allows users to upload a product packaging photo for OCR-based analysis
+- **Photo Upload Page** — allows users to upload a product packaging photo for [OCR](Glossary.md#ocr)-based analysis
 - **Halal Assessment Page** — displays the halal verdict and supporting justification for a product
-- **Stored Assessments Page** — allows authorised Admins to search, filter, and review stored assessment results
+- **Stored Assessments Page** — allows authorised Admins to search by product name, filter the returned results by status, and review stored assessment results
 - **Shopping List Page** — displays all products saved by the user with their halal verdicts
-- **Uploaded Photo Management Page** *(later phase)* — allows Admins to manage uploaded product photos
-- **Community Features Page** *(later phase)* — supports sharing and reporting product information
-- **User Profile Page** *(later phase)* — allows users to manage account details and preferences
 
 #### 3.9.2 Hardware Interfaces
-(n/a)
+([n/a](Glossary.md#na))
 
 #### 3.9.3 Software Interfaces
-The application will be accessible via any modern web browser. The backend exposes a RESTful API consumed by the ReactJS frontend. External services are integrated server-side for product data and OCR/LLM processing.
+The application is delivered as a React interface in a web browser. The backend exposes a RESTful [API](Glossary.md#api) consumed by the React frontend. Product-data and language-model services are integrated server-side; [OCR](Glossary.md#ocr) runs locally in the backend process.
 
 #### 3.9.4 Communication Interfaces
-The frontend and backend communicate over HTTPS. External API calls are made server-side over HTTPS.
+The frontend and backend use [HTTP](Glossary.md#http) in the verified local demo and may use [HTTP](Glossary.md#http) or [HTTPS](Glossary.md#https) according to the deployment. External [API](Glossary.md#api) calls are made server-side over [HTTPS](Glossary.md#https). Public [HTTPS](Glossary.md#https) remains future deployment work.
 
 ### 3.10 Licensing Requirements
 (to be determined)
 
 ### 3.11 Legal, Copyright, and Other Notices
-We do not take responsibility for any incorrect halal verdicts resulting from inaccurate or outdated data provided by external APIs. Community reporting of incorrect information is planned for a later phase.
+We do not take responsibility for any incorrect halal verdicts resulting from inaccurate or outdated data provided by external [APIs](Glossary.md#api).
 
 ### 3.12 Applicable Standards
 The development will follow common clean code standards and naming conventions. A definition of done will be established and added here once finalized.

@@ -18,8 +18,6 @@
 - [6. Extension Points](#6-extension-points)
   - [6.1 Product Search Completed](#61-product-search-completed)
 
-> Implementation status: Implemented: local-first search, optional external fallback, and navigation to packaging-image extraction. See [the project README](../../README.md#implementation-status).
-
 ## 1. Brief Description
 
 A **User** searches for a packaged food product by entering its name. The system searches the hosted product database first and queries an enabled external product data source when there is no local match, then presents matching products. When no match is found, the user can start [Upload Product Packaging Photo (UC03)](UC03-upload-product-photo.md) or refine the search.
@@ -74,13 +72,12 @@ The initial product-identification screen shall visibly offer both search by pro
 
 ### 3.4 Interfaces and Availability
 
-The web application communicates with its backend and external data sources using the Hypertext Transfer Protocol (HTTP) and Hypertext Transfer Protocol Secure (HTTPS). The system shall not present unavailable external data as a confirmed product match. Open Food Facts is the initial external adapter; it can be disabled for local demos. A source outage or rate limit shall be reported without inventing results.
+The web application communicates with its backend and external data sources using the Hypertext Transfer Protocol ([HTTP](../Glossary.md#http)) and Hypertext Transfer Protocol Secure ([HTTPS](../Glossary.md#https)). The system shall not present unavailable external data as a confirmed product match. Open Food Facts is the initial external adapter; it can be disabled for local demos. A source outage or rate limit shall be reported without inventing results.
 
 ## 4. Preconditions
 
 1. The EatingHalal web application is available to the user.
 2. The user has a product name to search for.
-3. The hosted product database or at least one product data source is available.
 
 ## 5. Postconditions
 
