@@ -37,8 +37,8 @@ Halal means permissible, lawful, and clean under Islamic dietary guidelines. The
 1. The user selects a product.
 2. The system checks the assessment-results database for a stored halal assessment for the selected product.
 3. The system retrieves the stored assessment.
-4. The system prepares the product details, halal status, and the justification for that status.
-5. The system displays the product details and halal assessment to the user.
+4. The system prepares the available product image, product details, halal status, and the justification for that status.
+5. The system displays the product details and halal assessment to the user. For an explicitly saved image product, the system displays its front image and saved-image gallery.
 6. The use case ends.
 
 ### 2.2 Alternative Flows
@@ -75,7 +75,7 @@ The system shall display a halal status with a plain-language justification, fla
 
 ### 3.2 Product Information
 
-The assessment pipeline shall receive the same canonical product-data structure regardless of whether the selected product originated from an external product [API](../Glossary.md#api), the hosted database, or reviewed packaging-photo processing. When information is available, this structure shall include certifications, ingredients, manufacturer, manufacturer address, and country of origin.
+The assessment pipeline shall receive the same canonical product-data structure regardless of whether the selected product originated from an external product [API](../Glossary.md#api), the hosted database, or reviewed packaging-photo processing. When information is available, this structure shall include certifications, ingredients, manufacturer, manufacturer address, and country of origin. The displayed product details shall use the available provider or saved front image. An explicitly saved image product shall also display thumbnails for its stored views and allow each thumbnail to be opened at full size.
 
 ### 3.3 Response Time
 
@@ -83,7 +83,7 @@ When a stored assessment exists, the system should display it within 3 seconds u
 
 ### 3.4 Usability
 
-The assessment-result screen shall be understandable without prior training and shall clearly distinguish the halal status from its supporting justification.
+The assessment-result screen shall be understandable without prior training and shall clearly distinguish the halal status from its supporting justification. The front image shall remain visually associated with the product identity, while the optional saved-image gallery shall follow the product information so it does not interrupt the assessment evidence.
 
 ### 3.5 Interfaces and Availability
 
