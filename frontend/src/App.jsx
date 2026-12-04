@@ -53,7 +53,8 @@ export default function App() {
     [query, setQuery] = useState(""),
     [result, setResult] = useState(null),
     [assessment, setAssessment] = useState(null),
-    [assessmentOrigin, setAssessmentOrigin] = useState("check");
+    [assessmentOrigin, setAssessmentOrigin] = useState("check"),
+    [productImages, setProductImages] = useState([]);
   const [file, setFile] = useState(null),
     [extraction, setExtraction] = useState(null),
     [draft, setDraft] = useState(emptyDraft),
@@ -100,6 +101,14 @@ export default function App() {
       setEntries([]);
       setListState("error");
       throw exception;
+    }
+  }
+  async function imagesFor(productId) {
+    if (!productId) return [];
+    try {
+      return await request("/api/products/" + productId + "/images");
+    } catch {
+      return [];
     }
   }
   async function refreshAdmin() {
@@ -171,6 +180,7 @@ export default function App() {
   function selectProduct(id) {
     run(async () => {
       setAssessment(await request("/api/products/" + id + "/assessment"));
+      setProductImages(await imagesFor(id));
       setAssessmentOrigin(route === "list" ? "list" : "results");
       navigate("assessment");
     });
@@ -218,6 +228,7 @@ export default function App() {
           ...sendJson(draft),
         }),
       );
+      setProductImages([]);
       setAssessmentOrigin("review");
       navigate("assessment");
     });
@@ -276,6 +287,7 @@ export default function App() {
       await refreshSession();
       setRecords([]);
       setAssessment(null);
+      setProductImages([]);
       setAccountOpen(false);
       setSaveOpen(false);
       navigate("check");
@@ -302,9 +314,9 @@ export default function App() {
       body.append("frontView", front);
       body.append("packagingView", pack);
       if (extra) body.append("extraView", extra);
-      setAssessment(
-        await request("/api/photos/save", { method: "POST", body }),
-      );
+      const saved = await request("/api/photos/save", { method: "POST", body });
+      setAssessment(saved);
+      setProductImages(await imagesFor(saved.product.id));
       setSaveOpen(false);
       setFile(null);
       setExtraction(null);
@@ -317,7 +329,9 @@ export default function App() {
   }
   function reviewAdmin(id) {
     run(async () => {
-      setAssessment(await request("/api/admin/assessments/" + id));
+      const reviewed = await request("/api/admin/assessments/" + id);
+      setAssessment(reviewed);
+      setProductImages(await imagesFor(reviewed.product.id));
       setAssessmentOrigin("admin");
       navigate("assessment");
     });
@@ -326,6 +340,7 @@ export default function App() {
     run(async () => {
       await request("/api/admin/assessments/" + id, { method: "DELETE" });
       setAssessment(null);
+      setProductImages([]);
       await refreshAdmin();
       navigate("admin");
       setNotice("Stored assessment deleted.");
@@ -524,6 +539,7 @@ export default function App() {
         {route === "assessment" && assessment && (
           <Assessment
             {...{ assessment, entries, session, busy }}
+            images={productImages}
             admin={assessmentOrigin === "admin"}
             backLabel={
               assessmentOrigin === "list" ? "Shopping list" : undefined

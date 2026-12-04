@@ -39,7 +39,7 @@ function Entry({ entry, busy, onSave, onRemove, onSelect }) {
         minWidth={0}
         sx={{ gridColumn: 1, gridRow: 1 }}
       >
-        <ProductAvatar />
+        <ProductAvatar product={entry.product} />
         <Box minWidth={0} flex={1} sx={{ overflowWrap: "anywhere" }}>
           <Link
             component="button"

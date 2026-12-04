@@ -101,3 +101,30 @@ test("an admin must confirm before deleting a stored assessment", async () => {
   );
   expect(onDelete).toHaveBeenCalledWith("assessment");
 });
+
+test("saved product images open from the gallery at full size", async () => {
+  show(
+    { ...assessment, persisted: true },
+    {
+      images: [
+        { role: "FRONT", url: "/api/products/product/images/front" },
+        {
+          role: "PACKAGING",
+          url: "/api/products/product/images/packaging",
+        },
+      ],
+    },
+  );
+  expect(screen.getByText("Product images")).toBeVisible();
+  await userEvent.click(
+    screen.getByRole("button", {
+      name: "View packaging information full size",
+    }),
+  );
+  const dialog = screen.getByRole("dialog", { name: "Packaging information" });
+  expect(
+    within(dialog).getByRole("img", {
+      name: "Packaging information full size",
+    }),
+  ).toHaveAttribute("src", "/api/products/product/images/packaging");
+});

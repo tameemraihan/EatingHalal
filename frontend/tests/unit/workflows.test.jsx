@@ -12,6 +12,7 @@ const product = {
   brand: "Example Foods",
   ingredients: "Oats, water, salt",
   source: "test",
+  imageUrl: "https://images.example/oat-drink.jpg",
 };
 const stored = {
   id: "assessment",
@@ -55,6 +56,14 @@ beforeEach(() => {
       value = {};
     } else if (path.startsWith("/api/products?"))
       value = { products: [product] };
+    else if (path === "/api/products/product/images")
+      value = [
+        { role: "FRONT", url: "/api/products/product/images/front" },
+        {
+          role: "PACKAGING",
+          url: "/api/products/product/images/packaging",
+        },
+      ];
     else if (
       path === "/api/admin/assessments/assessment" &&
       method === "DELETE"
@@ -146,6 +155,9 @@ test("search, stored assessment and shopping-list changes use the API", async ()
   await userEvent.click(
     screen.getByRole("button", { name: "Search", exact: true }),
   );
+  expect(
+    await screen.findByRole("img", { name: "Oat Drink" }),
+  ).toHaveAttribute("src", "https://images.example/oat-drink.jpg");
   await userEvent.click(
     await screen.findByRole("button", { name: /Oat Drink/ }),
   );
@@ -214,6 +226,9 @@ test("admin deep-link sign-in loads records and sign-out removes the assessment"
   const table = await screen.findByRole("table", {
     name: "Stored assessments",
   });
+  expect(
+    within(table).getByRole("img", { name: "Oat Drink" }),
+  ).toHaveAttribute("src", product.imageUrl);
   await userEvent.click(
     within(table).getByRole("button", { name: "Review Oat Drink" }),
   );
@@ -295,4 +310,11 @@ test("reviewed image ingredients stay temporary until an explicit complete save"
   expect(state.saves[0].get("ingredients")).toBe("Oats, salt");
   expect(state.saves[0].get("packagingView")).toBeInstanceOf(File);
   await screen.findByText("Stored assessment");
+  await userEvent.click(
+    await screen.findByRole("button", { name: "View front view full size" }),
+  );
+  const imageDialog = screen.getByRole("dialog", { name: "Front view" });
+  expect(
+    within(imageDialog).getByRole("img", { name: "Front view full size" }),
+  ).toHaveAttribute("src", "/api/products/product/images/front");
 });
