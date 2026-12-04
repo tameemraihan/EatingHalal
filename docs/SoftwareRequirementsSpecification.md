@@ -137,25 +137,25 @@ This section describes the five implemented use cases shown in the [Use Case Dia
 
 #### 3.1.1 [UC01](./use-cases/UC01-search-product.md) — Search for a Product
 
-The user searches for a packaged food product by entering its name. The system searches the hosted product database and available external product data sources, uses external lookup as a fallback when no local match is found, and presents them to the user. When no match is found, the user can continue with photo upload.
+The user searches for a packaged food product by entering its name. The system searches the hosted product database and available external product data sources on each query, persists usable provider results, and presents a deduplicated combined list. Repeating a search continues to show available external matches. Results display provider front images when available and saved front images for user-submitted products. When no match is found, the user can continue with photo upload.
 
 [Use case specification](./use-cases/UC01-search-product.md)
 
 #### 3.1.2 [UC02](./use-cases/UC02-view-halal-status.md) — View Halal Status of a Product
 
-Once a selected product is stored, the system checks for its latest assessment. If none exists, it normalises the product data already stored for that product and runs the halal assessment pipeline. The user is shown a verdict — Halal, Haram, Mashbooh, or Unknown — with a plain-language justification, ingredient evidence, confidence, and limitations.
+Once a selected product is stored, the system checks for its latest assessment. Selecting the same provider product again resolves to the same stored product and reuses that assessment. If none exists, the system normalises the product data already stored for that product and runs the halal assessment pipeline. The user is shown a verdict — Halal, Haram, Mashbooh, or Unknown — with a plain-language justification, ingredient evidence, confidence, and limitations.
 
 [Use case specification](./use-cases/UC02-view-halal-status.md)
 
 #### 3.1.3 [UC03](./use-cases/UC03-upload-product-photo.md) — Upload Product Packaging Photo
 
-When no matching product is found, the user can upload a product-packaging photo. The system validates the file and uses [OCR](Glossary.md#ocr) and language-model processing to extract and structure product information for a temporary halal assessment. No image-derived result is stored by default. A signed-in user may explicitly add the product to the database by supplying a mandatory product name and description, a front-view image, a packaging-information image, and an optional third extra image.
+When no matching product is found, the user can upload a product-packaging photo. The system validates the file and uses [OCR](Glossary.md#ocr) and language-model processing to extract and structure product information for a temporary halal assessment. No image-derived result is stored by default. A signed-in user may explicitly add the product to the database by supplying a mandatory product name and description, a front-view image, a packaging-information image, and an optional third extra image. The stored product detail displays its front image and an end-of-content thumbnail gallery; selecting a thumbnail opens the full image.
 
 [Use case specification](./use-cases/UC03-upload-product-photo.md)
 
 #### 3.1.4 [UC04](./use-cases/UC04-manage-stored-halal-assessment-results.md) — Manage Stored Halal Assessment Results
 
-An authorised Admin searches stored assessment results by product name and filters the returned results by status in the interface. The Admin can open a detail view containing the associated product details, halal status, and justification, then delete the selected assessment after explicit confirmation. Deletion retains the product and any shopping-list entries.
+An authorised Admin searches stored assessment results by product name and filters the returned results by status in the interface. Each result includes a medium-sized product image when available. The Admin can open a detail view containing the associated product details, images, halal status, and justification, then delete the selected assessment after explicit confirmation. Deletion retains the product and any shopping-list entries.
 
 [Use case specification](./use-cases/UC04-manage-stored-halal-assessment-results.md)
 
@@ -221,7 +221,7 @@ We don't have any purchased components yet. External [APIs](Glossary.md#api) use
 #### 3.9.1 User Interfaces
 The implemented user interfaces are:
 - **Home / Search Page** — allows users to search for a product by name
-- **Search Results Page** — displays matching products returned from hosted and external data sources
+- **Search Results Page** — displays deduplicated matching products and available front images returned from hosted and external data sources
 - **Photo Upload Page** — allows users to upload a product packaging photo for [OCR](Glossary.md#ocr)-based analysis
 - **Halal Assessment Page** — displays the halal verdict and supporting justification for a product
 - **Stored Assessments Page** — allows authorised Admins to search by product name, filter returned results by status, review stored assessment results, and delete a selected assessment after confirmation

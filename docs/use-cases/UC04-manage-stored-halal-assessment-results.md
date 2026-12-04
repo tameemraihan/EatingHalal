@@ -35,15 +35,15 @@ An **Admin** manages previously stored halal assessment results. The Admin opens
 
 1. The Admin opens the stored assessments.
 2. The system retrieves up to 30 recent assessments matching the current product-name query from the assessment-results database. The initial query is empty.
-3. The system displays the returned assessments, a product-name search field, and a status filter.
+3. The system displays the returned assessments with each available product image, a product-name search field, and a status filter.
 4. The Admin enters a product-name query and selects a status or all statuses.
 5. The system queries stored assessments by product name and filters the returned results by the selected status in the interface.
 6. The system displays the matching assessments.
 7. The Admin reviews the results.
 8. The Admin selects a stored assessment.
 9. The system retrieves the selected stored assessment from the assessment-results database.
-10. The system prepares the product details, halal status, and justification.
-11. The system displays the stored assessment to the Admin.
+10. The system prepares the product image, product details, halal status, and justification.
+11. The system displays the stored assessment to the Admin, including a saved-image gallery when the product was explicitly added with images.
 12. The use case ends.
 
 ### 2.2 Alternative Flows
@@ -104,7 +104,7 @@ The backend shall return at most 30 assessments whose product names contain the 
 
 ### 3.3 Assessment Detail
 
-For a selected assessment, the system shall display the associated product details, halal status, and justification.
+The stored-assessment results shall display a medium-sized front image when one is available and a package icon otherwise. For a selected assessment, the system shall display the associated product image, product details, halal status, and justification. Products explicitly added with saved images shall also display a thumbnail gallery whose images can be opened at full size.
 
 ### 3.4 Controlled Deletion
 
