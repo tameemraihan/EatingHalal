@@ -100,4 +100,8 @@ npm run test:e2e
 
 Browser checks use installed Google Chrome and produce screenshots/videos. Install Chrome or adjust the configured Playwright channel for your system.
 
-Validate documentation with python3 scripts/check-documentation.py. Generate [UML](../Glossary.md#uml) sources with python3 scripts/generate-diagrams.py. Render sources with PlantUML (headless Java; layout uses Smetana and does not require Graphviz). The supplied PNGs are ready for the architecture document. The [recording script](../../scripts/record-cucumber.mjs) captures a real running Maven/Cucumber process; it requires the frontend dependencies and video encoder. Its default Maven command is the project's wrapper.
+Validate documentation with python3 scripts/check-documentation.py. Generate [UML](../Glossary.md#uml) sources with python3 scripts/generate-diagrams.py. Render sources with PlantUML (headless Java; layout uses Smetana and does not require Graphviz). The supplied PNGs are ready for the architecture document.
+
+## Record Demonstrations
+
+With frontend dependencies and FFmpeg installed, run `node scripts/record-cucumber.mjs` to record the complete Cucumber acceptance run as `docs/assets/videos/cucumber-tests.mp4`. With the local demo running at `http://127.0.0.1:8080`, run `node scripts/record-system-demo.mjs` to record the main browser use-case flow as `docs/assets/videos/system-use-case-demo.mp4`. Both recorders use an 800 ms action delay by default. Set `RECORDING_SLOW_MO_MS` to a larger value for slower playback; the Cucumber recorder also accepts `RECORDING_PAUSE_MS` for its intro and result frames.
