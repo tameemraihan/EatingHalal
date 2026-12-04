@@ -1,4 +1,4 @@
-# AI Prompt Design
+# AI Halal and OCR Text Format Prompt Design
 
 EatingHalal uses two specialised [Artificial Intelligence (AI)](../Glossary.md#ai) system prompts in its implemented workflows. The prompts are sent to OpenAI as system messages together with task-specific user input and strict [JSON](../Glossary.md#json) response schemas. The Java source remains the authoritative executable definition; this document explains the intent, inputs, output constraints and current prompt text.
 
