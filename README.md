@@ -17,7 +17,7 @@ A web application that helps users determine whether packaged food products comp
 
 ## Project Documentation
 
-- [AI Prompt Design](docs/prompts/)
+- [AI Halal and OCR Text Format Prompt Design](docs/prompts/)
 - [Architecture](docs/architecture/)
   - [Data Stewardship](docs/architecture/DataStewardship.md)
   - [Software Architecture Document](docs/architecture/SoftwareArchitectureDocument.md)
