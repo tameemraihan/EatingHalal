@@ -3,6 +3,7 @@ import { spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { convertRecordingToMp4 } from "./recording-utils.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const videos = path.join(root, "docs/assets/videos");
@@ -69,9 +70,14 @@ await page.screenshot({
 });
 const video = page.video();
 await context.close();
-await video.saveAs(path.join(videos, "cucumber-tests.webm"));
+const recordedVideo = path.join(backendTarget, "cucumber-tests.webm");
+await video.saveAs(recordedVideo);
 await browser.close();
 await writeFile(path.join(backendTarget, "cucumber-output.txt"), output);
 if (exitCode !== 0)
   throw new Error("Cucumber failed; the recording is not passing evidence.");
-console.log("Saved docs/assets/videos/cucumber-tests.webm");
+await convertRecordingToMp4(
+  recordedVideo,
+  path.join(videos, "cucumber-tests.mp4"),
+);
+console.log("Saved docs/assets/videos/cucumber-tests.mp4");
