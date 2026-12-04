@@ -60,11 +60,11 @@ External lookup is off by default for deterministic local demos. Set OFF_ENABLED
 6. Refresh, or restart the server, and verify the quantity remains.
 7. Sign in as other and verify that list is empty.
 8. Return to demo and remove the product: Delete.
-9. Sign in as admin to search/review stored assessments.
+9. Sign in as admin to search, review, and delete a selected stored assessment after confirmation.
 10. Search for a missing product, open the packaging panel, and select a [JPEG](../Glossary.md#jpeg), [PNG](../Glossary.md#png) or WebP image from the gallery or camera. Review the extracted fields and request an assessment; verify it is labelled temporary and not saved.
 11. To test explicit persistence, choose Save, provide the mandatory name, description and front view, reuse the packaging-information image, optionally add an extra view, and submit while signed in.
 
-Synthetic verdicts demonstrate the software, not real halal certification. The admin use case remains read-only.
+Synthetic verdicts demonstrate the software, not real halal certification. Administrators may review and delete a selected stored assessment after confirmation; the associated product and shopping-list entries remain stored.
 
 ## Run verification
 
@@ -73,7 +73,7 @@ cd backend
 ./mvnw clean test
 ~~~
 
-This starts an isolated real PostgreSQL server, calls [HTTP](../Glossary.md#http) endpoints and writes `target/cucumber-reset-report.html`, `target/cucumber-reset-report.json` and Surefire reports. All 28 use-case scenarios execute. A separate [CPU](../Glossary.md#cpu)-model smoke test verifies RapidOCR, while the use-case scenarios use controlled [OCR](../Glossary.md#ocr) and language-model output so [JSON](../Glossary.md#json) validation and error cases remain repeatable without [API](../Glossary.md#api) cost. The frontend browser test exercises temporary image assessment and explicit product persistence against the configured OpenAI models.
+This starts an isolated real PostgreSQL server, calls [HTTP](../Glossary.md#http) endpoints and writes `target/cucumber-reset-report.html`, `target/cucumber-reset-report.json` and Surefire reports. All 30 use-case scenarios execute. A separate [CPU](../Glossary.md#cpu)-model smoke test verifies RapidOCR, while the use-case scenarios use controlled [OCR](../Glossary.md#ocr) and language-model output so [JSON](../Glossary.md#json) validation and error cases remain repeatable without [API](../Glossary.md#api) cost. The frontend browser test exercises temporary image assessment and explicit product persistence against the configured OpenAI models.
 
 Two Docker PostgreSQL Cucumber variants are also available. The persistent-safe suite connects to the `eatinghalal` database, applies any pending additive Flyway schema migrations, disables external product imports, and fingerprints every application table before and after each scenario. It performs only read-only or temporary processing and fails if any stored row changes:
 
