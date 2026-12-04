@@ -93,4 +93,14 @@ public class AssessmentService {
         .orElseThrow(
             () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Assessment not found."));
   }
+
+  @Transactional
+  public void deleteStoredAssessment(UUID id) {
+    HalalAssessment assessment =
+        assessments
+            .findById(id)
+            .orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Assessment not found."));
+    assessments.delete(assessment);
+  }
 }
