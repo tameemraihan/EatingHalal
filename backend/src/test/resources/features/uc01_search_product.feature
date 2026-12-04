@@ -13,6 +13,7 @@ Feature: Search for a product
     And an available external product source contains a product named "Haribo Goldbears"
     When the user searches for "Haribo Goldbears"
     Then the system displays the matching products
+    And the results include both stored and external matches
     And each result includes its product name
     And each result includes available manufacturer or package information
 
@@ -34,3 +35,12 @@ Feature: Search for a product
     When the user searches for "External Only Oat"
     Then the system displays the matching products
     And the imported product is persisted with its source
+    And the imported product retains its display image link
+
+  Scenario: Keep the complete external catalogue visible on a repeated search
+    Given an available external product source contains products named "Milk Drink" and "Dairy Choice"
+    When the user searches for "Milk"
+    And the user requests the halal status for the external result "Milk Drink"
+    And the user repeats the search for "Milk"
+    Then both external products remain visible
+    And the external result "Milk Drink" retains its stored assessment
