@@ -8,12 +8,15 @@
    - [2.2 Alternative Flows](#22-alternative-flows)
      - [2.2.1 No Matching Assessments Found](#221-no-matching-assessments-found)
      - [2.2.2 Refine Search](#222-refine-search)
-     - [2.2.3 No Assessment Selected](#223-no-assessment-selected)
+     - [2.2.3 Delete Selected Assessment](#223-delete-selected-assessment)
+     - [2.2.4 Cancel Assessment Deletion](#224-cancel-assessment-deletion)
+     - [2.2.5 No Assessment Selected](#225-no-assessment-selected)
    - [Activity Diagram](#activity-diagram)
 3. [Special Requirements](#3-special-requirements)
    - [3.1 Access Control](#31-access-control)
    - [3.2 Search and Filtering](#32-search-and-filtering)
    - [3.3 Assessment Detail](#33-assessment-detail)
+   - [3.4 Controlled Deletion](#34-controlled-deletion)
 4. [Preconditions](#4-preconditions)
 5. [Postconditions](#5-postconditions)
 6. [Extension Points](#6-extension-points)
@@ -21,10 +24,10 @@
 
 ## 1. Brief Description
 
-An **Admin** reviews previously stored halal assessment results. The Admin opens the stored assessments, searches by product name, optionally filters the returned results by status, and selects one assessment to view its product details, halal status, and justification. If no assessment matches the product-name query and selected status, the system informs the Admin. The Admin may refine the search and repeat the query. This use case does not edit or delete assessments.
+An **Admin** manages previously stored halal assessment results. The Admin opens the stored assessments, searches by product name, optionally filters the returned results by status, and selects one assessment to view its product details, halal status, and justification. The Admin may delete a selected assessment after confirming the destructive action. If no assessment matches the product-name query and selected status, the system informs the Admin. The Admin may refine the search and repeat the query.
 
 **Primary actor:** Admin<br>
-**Trigger:** The Admin needs to find and review a stored halal assessment.
+**Trigger:** The Admin needs to find, review, or delete a stored halal assessment.
 
 ## 2. Flow of Events
 
@@ -60,7 +63,24 @@ After [step 7 of the basic flow](#21-basic-flow), the Admin chooses to refine th
 1. The Admin updates the product-name query or status filter.
 2. The flow resumes at [step 5 of the basic flow](#21-basic-flow).
 
-#### 2.2.3 No Assessment Selected
+#### 2.2.3 Delete Selected Assessment
+
+After [step 11 of the basic flow](#21-basic-flow), the Admin chooses to delete the selected assessment.
+
+1. The Admin selects the delete-assessment action.
+2. The system explains that only the selected assessment will be deleted and asks for confirmation.
+3. The Admin confirms the deletion.
+4. The system deletes the selected assessment while retaining the associated product and any shopping-list entries.
+5. The system confirms the deletion and returns the Admin to the stored-assessment results.
+
+#### 2.2.4 Cancel Assessment Deletion
+
+At [step 3 of alternative flow 2.2.3](#223-delete-selected-assessment), the Admin chooses not to delete the selected assessment.
+
+1. The system closes the confirmation without changing stored data.
+2. The flow resumes at [step 11 of the basic flow](#21-basic-flow).
+
+#### 2.2.5 No Assessment Selected
 
 After [step 7 of the basic flow](#21-basic-flow), the Admin does not select an assessment.
 
@@ -86,6 +106,10 @@ The backend shall return at most 30 assessments whose product names contain the 
 
 For a selected assessment, the system shall display the associated product details, halal status, and justification.
 
+### 3.4 Controlled Deletion
+
+Only an authorised Admin may delete a stored assessment. The system shall require explicit confirmation, delete only the selected assessment record, and retain its associated product and any shopping-list entries. Cancelling or an unauthorised request shall leave stored data unchanged. If another assessment version exists for the product, it becomes the current stored assessment; otherwise the product becomes unassessed.
+
 ## 4. Preconditions
 
 1. The Admin is authorised to access stored halal assessment results.
@@ -94,11 +118,12 @@ For a selected assessment, the system shall display the associated product detai
 
 ## 5. Postconditions
 
-1. The Admin has either viewed a selected stored assessment or received a no-results message.
-2. No stored assessment is changed by this use case.
+1. The Admin has viewed a selected stored assessment, deleted a confirmed selected assessment, or received a no-results message.
+2. A confirmed deletion removes only the selected assessment; otherwise stored assessments remain unchanged.
+3. Product records and shopping-list entries remain unchanged.
 
 ## 6. Extension Points
 
 ### 6.1 Assessment Review Complete
 
-After the system displays a stored assessment, the Admin may return to the stored-assessment list. No correction, deletion, or other administrative extension is implemented.
+After the system displays a stored assessment, the Admin may return to the stored-assessment list or follow [alternative flow 2.2.3](#223-delete-selected-assessment) to delete it. No correction or editing extension is implemented.
