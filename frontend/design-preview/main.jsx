@@ -452,7 +452,7 @@ function Assessment({ go, temporary = false, halal = false }) {
               </Typography>
             </Box>
           </Stack>
-          <Divider sx={{ my: 2 }} />
+          {(temporary || halal) && <Divider sx={{ my: 2 }} />}
           {temporary ? (
             <>
               <Typography variant="body2" color="text.secondary" mb={2}>
@@ -465,11 +465,7 @@ function Assessment({ go, temporary = false, halal = false }) {
             </>
           ) : halal ? (
             <Button fullWidth variant="contained" disableElevation onClick={()=>go('list')}>Add to shopping list</Button>
-          ) : (
-            <Typography variant="body2" color="text.secondary">
-              Shopping lists accept products with a stored Halal assessment.
-            </Typography>
-          )}
+          ) : null}
         </Paper>
       </Box>
     </>

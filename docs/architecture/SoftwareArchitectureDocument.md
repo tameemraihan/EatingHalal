@@ -18,13 +18,13 @@
 
 EatingHalal helps users find packaged food and review halal assessment evidence. Restaurants and freshly prepared foods are outside scope. This document describes the actual local implementation and explicitly identifies unfinished functionality. Requirements are in the [SRS](../SoftwareRequirementsSpecification.md); current implementation coverage is summarised in the [project README](../../README.md#implementation-status).
 
-Implemented: stored product search, optional Open Food Facts fallback, CPU-based packaging OCR, OpenAI structuring, reviewed canonical data, schema-validated OpenAI assessment, admin-only review, personal shopping-list CRUD and a React client. Image-derived assessments are response-only by default. An authenticated explicit save requires product name, description, front image and packaging-information image; an extra image is optional. Only that path persists the product, assessment and selected images. Images are never sent to OpenAI. Seeded verdicts remain synthetic classroom fixtures and generated results are clearly presented as screenings rather than certifications.
+Implemented: stored product search, optional Open Food Facts fallback, [CPU](../Glossary.md#cpu)-based packaging [OCR](../Glossary.md#ocr), OpenAI structuring, reviewed canonical data, schema-validated OpenAI assessment, admin-only review, personal shopping-list Create, Read, Update and Delete ([CRUD](../Glossary.md#crud)) operations, and a React client. Image-derived assessments are response-only by default. An authenticated explicit save requires product name, description, front image and packaging-information image; an extra image is optional. Only that path persists the product, assessment and selected images. Images are never sent to OpenAI. Seeded verdicts remain synthetic classroom fixtures and generated results are clearly presented as screenings rather than certifications.
 
 ## 2. Architectural Representation
 
-The application is a layered client/server modular monolith. The browser runs React. Spring MVC controllers translate HTTP/JSON requests into service calls. Services enforce application rules, and Spring Data JPA repositories persist entities in PostgreSQL. Spring Security provides authenticated sessions, role checks and CSRF protection.
+The application is a layered client/server modular monolith. The browser runs React. Spring [MVC](../Glossary.md#mvc) controllers translate [HTTP](../Glossary.md#http)/[JSON](../Glossary.md#json) requests into service calls. Services enforce application rules, and Spring Data [JPA](../Glossary.md#jpa) repositories persist entities in PostgreSQL. Spring Security provides authenticated sessions, role checks and [CSRF](../Glossary.md#csrf) protection.
 
-MVC labels identify responsibilities: React is the **View/presentation**; the REST classes are **Controllers**; domain entities, services, repositories and source integrations comprise the **Model/application layer**. React is not described as an MVC framework. Since controllers return JSON, Spring does not render the product UI through server-side templates.
+[MVC](../Glossary.md#mvc) labels identify responsibilities: React is the **View/presentation**; the [REST](../Glossary.md#rest) classes are **Controllers**; domain entities, services, repositories and source integrations comprise the **Model/application layer**. React is not described as an [MVC](../Glossary.md#mvc) framework. Since controllers return [JSON](../Glossary.md#json), Spring does not render the product [UI](../Glossary.md#ui) through server-side templates.
 
 ![Application architecture](../assets/images/architecture/SAD-Architecture.png)
 
@@ -37,10 +37,10 @@ MVC labels identify responsibilities: React is the **View/presentation**; the RE
 - Personal shopping lists survive application restart and are scoped to server-verified identity.
 - Administrative assessment access requires an admin role; the public product result endpoint is separate.
 - Stored results retain the evaluated input snapshot, evaluator identifier, version and assessment time. Imported provider labels alone do not authorize a confirmed verdict.
-- OpenAI responses are schema constrained. The backend rejects unknown fields, invalid verdicts and inconsistent verdict/flag combinations before returning or persisting them. Evidence wording is retained for review but is not rejected merely because noisy OCR used different words.
+- OpenAI responses are schema constrained. The backend rejects unknown fields, invalid verdicts and inconsistent verdict/flag combinations before returning or persisting them. Evidence wording is retained for review but is not rejected merely because noisy [OCR](../Glossary.md#ocr) used different words.
 - Quantity is 1–999 and each owner/product pair is unique. Deleting a list entry does not delete shared products or assessment history.
-- External API calls use an identifying User-Agent, timeout, bounded caching and a conservative search throttle. No provider credentials are sent to the browser.
-- Public HTTPS and scalable capacity remain future deployment work. The [SRS performance goals](../SoftwareRequirementsSpecification.md#34-performance) have not been demonstrated by a load test.
+- External [API](../Glossary.md#api) calls use an identifying User-Agent, timeout, bounded caching and a conservative search throttle. No provider credentials are sent to the browser.
+- Public [HTTPS](../Glossary.md#https) and scalable capacity remain future deployment work. The [SRS performance goals](../SoftwareRequirementsSpecification.md#34-performance) have not been demonstrated by a load test.
 
 ## 4. Use-Case View
 
@@ -52,11 +52,9 @@ MVC labels identify responsibilities: React is the **View/presentation**; the RE
 | --- | --- | --- |
 | [Product search](../use-cases/UC01-search-product.md) | ProductController → ProductLookupService → ProductRepository / ProductDataClient | Local-first search and imported fallback; photo navigation is present in React. |
 | [Halal-status viewing](../use-cases/UC02-view-halal-status.md) | ProductController → AssessmentService → LanguageModelPipeline → OpenAI → AssessmentRepository | Stored results, schema-validated best-shot screening and explicit unavailable response for insufficient evidence. |
-| [Packaging photo](../use-cases/UC03-upload-product-photo.md) | React upload panel → PhotoController → PackagingExtractionService / PhotoProductService → OCR and LanguageModelPipeline → optional repositories | Temporary assessment by default; explicit authenticated save requires complete metadata and two required product images, with a third optional image. |
+| [Packaging photo](../use-cases/UC03-upload-product-photo.md) | React upload panel → PhotoController → PackagingExtractionService / PhotoProductService → [OCR](../Glossary.md#ocr) and LanguageModelPipeline → optional repositories | Temporary assessment by default; explicit authenticated save requires complete metadata and two required product images, with a third optional image. |
 | [Stored assessment administration](../use-cases/UC04-manage-stored-halal-assessment-results.md) | Security role check → AdminAssessmentController → AssessmentService | Search, list and detail review. Read-only, as specified. |
 | [Shopping list](../use-cases/UC05-manage-shopping-list.md) | Session identity → ShoppingListController → ShoppingListService → repositories | Add, view, quantity update, remove and clear; eligibility, duplicate and ownership rules. |
-
-Photo administration, community and profile-management functions are planned for a later phase.
 
 ## 5. Logical View
 
@@ -67,19 +65,19 @@ The Spring reference explains DispatcherServlet as the front controller and dist
 ![Spring MVC framework context hierarchy](../assets/images/architecture/Spring-MVC-Context-Hierarchy.png)
 
 
-### 5.2 Code-derived class diagram with MVC regions
+### 5.2 Code-derived class diagram with [MVC](../Glossary.md#mvc) regions
 
 ![Code-derived class diagram](../assets/images/architecture/SAD-ClassDiagram.png)
 
 [PlantUML source](../assets/plantuml-code/architecture/SAD-ClassDiagram.puml) | [Generator](../../scripts/generate-diagrams.py)
 
-The generator reads production Java classes/interfaces, fields, public method names and dependency types. It groups them into controller and model responsibilities. React App/Entry component names are shown separately as presentation components. Configuration/bootstrap and detailed DTO parameter signatures are omitted for readability. Test-step classes are not counted as production domain entities. UML cardinalities for entity references correspond to foreign keys in the migration; they do not confer data-access permission.
+The generator reads production Java classes/interfaces, fields, public method names and dependency types. It groups them into controller and model responsibilities. It also extracts the default-exported React components from App, pages and component modules and shows them as presentation components. Configuration/bootstrap, shared helper components and detailed [DTO](../Glossary.md#dto) parameter signatures are omitted for readability. Test-step classes are not counted as production domain entities. [UML](../Glossary.md#uml) cardinalities for entity references correspond to foreign keys in the migration; they do not confer data-access permission.
 
-The services control transactions and map entities to response records. JPA relations are eagerly fetched for this small demo to avoid returning uninitialized proxy fields. No credential-bearing entity is exposed as an API response. Local demo accounts exist only when the demo setting is enabled. A one-time command can securely create or promote a deployment administrator, while general registration, recovery and account lifecycle management remain unimplemented.
+The services control transactions and map entities to response records. [JPA](../Glossary.md#jpa) relations are eagerly fetched for this small demo to avoid returning uninitialized proxy fields. No credential-bearing entity is exposed as an [API](../Glossary.md#api) response. Local demo accounts exist only when the demo setting is enabled. A one-time command can securely create or promote a deployment administrator, while general registration, recovery and account lifecycle management remain unimplemented.
 
 ## 6. Process View
 
-Automated deployment: **prepared, not yet verified**. The [GitHub Actions workflow](../../.github/workflows/ci-cd.yml) checks frontend lint, dependency advisories, component/API tests and build, plus backend Maven verification with real PostgreSQL. Deployment is disabled until connection settings, systemd services and manual script verification are complete. A main-branch deployment can run only after all checks pass; no hosted workflow or automated deployment has been verified yet. See the [setup and activation guide](../setup/github-actions.md). The local build/start procedure is documented in the [Local Demo Guide](../setup/local-demo.md). Docker Compose configures a persistent PostgreSQL service, but Docker was unavailable during this local verification, so the native PostgreSQL path was exercised instead.
+Automated deployment: **prepared, not yet verified**. The [GitHub Actions workflow](../../.github/workflows/ci-cd.yml) checks frontend lint, dependency advisories, component/[API](../Glossary.md#api) tests and build, plus backend Maven verification with real PostgreSQL. Deployment is disabled until connection settings, systemd services and manual script verification are complete. A main-branch deployment can run only after all checks pass; no hosted workflow or automated deployment has been verified yet. See the [setup and activation guide](../setup/github-actions.md). The local build/start procedure is documented in the [Local Demo Guide](../setup/local-demo.md). Docker Compose configures a persistent PostgreSQL service, but Docker was unavailable during this local verification, so the native PostgreSQL path was exercised instead.
 
 ## 7. Deployment View
 
@@ -87,9 +85,9 @@ Automated deployment: **prepared, not yet verified**. The [GitHub Actions workfl
 
 [PlantUML source](../assets/plantuml-code/architecture/SAD-Deployment.puml)
 
-The verified demo serves the built React files and REST API from embedded Tomcat on loopback port 8080. The backend calls OpenAI over HTTPS with Structured Outputs, using `gpt-4.1-mini` for both OCR reconstruction and assessment by default. The test/demo helper launches a real PostgreSQL 14.15 server on a random loopback port. Its data directory can be reused across application restarts. The Compose alternative specifies PostgreSQL 16 on loopback port 5432 with a persistent volume; that route was not exercised here. There is no H2/in-memory database substitution.
+The verified demo serves the built React files and [REST](../Glossary.md#rest) [API](../Glossary.md#api) from embedded Tomcat on loopback port 8080. The backend calls OpenAI over [HTTPS](../Glossary.md#https) with Structured Outputs, using `gpt-4.1-mini` for both [OCR](../Glossary.md#ocr) reconstruction and assessment by default. The test/demo helper launches a real PostgreSQL 14.15 server on a random loopback port. Its data directory can be reused across application restarts. The Compose alternative specifies PostgreSQL 16 on loopback port 5432 with a persistent volume; that route was not exercised here. There is no H2/in-memory database substitution.
 
-The documented public classroom baseline uses a Google Cloud VM and Compose PostgreSQL. Local verification still uses the native PostgreSQL helper. The workflow builds a combined React/Spring Boot JAR on GitHub-hosted runners and transfers it over SSH to a shared VM runtime. The VM only validates and runs releases; no GitHub CLI or build toolchain is required. The workflow and activation helper are prepared artifacts; server runtime configuration, a successful GitHub run and automated public verification remain outstanding.
+The documented public classroom baseline uses a Google Cloud [VM](../Glossary.md#vm) and Compose PostgreSQL. Local verification still uses the native PostgreSQL helper. The workflow builds a combined React/Spring Boot [JAR](../Glossary.md#jar) on GitHub-hosted runners and transfers it over [SSH](../Glossary.md#ssh) to a shared [VM](../Glossary.md#vm) runtime. The [VM](../Glossary.md#vm) only validates and runs releases; no GitHub [CLI](../Glossary.md#cli) or build toolchain is required. The workflow and activation helper are prepared artifacts; server runtime configuration, a successful GitHub run and automated public verification remain outstanding.
 
 ## 8. Implementation View
 
@@ -97,13 +95,13 @@ Repository navigation and executable setup are available in the [README](../../R
 
 ## 9. Data View
 
-![PostgreSQL EER model](../assets/images/architecture/SAD-DatabaseModel.png)
+![PostgreSQL Enhanced Entity-Relationship (EER) model](../assets/images/architecture/SAD-DatabaseModel.png)
 
 [PlantUML source](../assets/plantuml-code/architecture/SAD-DatabaseModel.puml) | [Initial Flyway migration](../../backend/src/main/resources/db/migration/V1__initial_schema.sql) | [Explicit-save migration](../../backend/src/main/resources/db/migration/V4__explicit_product_image_saves.sql)
 
-The EER diagram is generated from all versioned Flyway migrations applied to PostgreSQL. Hibernate validates the entity/schema mapping on startup. IDs use PostgreSQL UUID columns, times use time-zone-aware timestamps, owner/product and product/version pairs are unique, and quantity is constrained to 1–999. Explicitly saved product images have one role per product. Shared products and assessments are not deleted when a personal entry is removed.
+The [EER](../Glossary.md#eer) diagram is generated from all versioned Flyway migrations applied to PostgreSQL. Hibernate validates the entity/schema mapping on startup. [IDs](../Glossary.md#id) use PostgreSQL Universally Unique Identifier ([UUID](../Glossary.md#uuid)) columns, times use time-zone-aware timestamps, owner/product and product/version pairs are unique, and quantity is constrained to 1–999. The schema field named `barcode` retains an external provider product code only for imported-record deduplication; the application has no barcode-search input or endpoint. Explicitly saved product images have one role per product. Shared products and assessments are not deleted when a personal entry is removed.
 
-[Data inventory and stewardship](DataStewardship.md) identifies purposes, access boundaries and unresolved lifecycle decisions. Generated image assessments are not retained by default. The explicit save path atomically stores the product, assessment, required front and packaging-information images, and optional extra image. The initial demo data remains synthetic. All images are processed locally and are never sent to OpenAI; only OCR text and reviewed product data leave the application.
+[Data inventory and stewardship](DataStewardship.md) identifies purposes, access boundaries and unresolved lifecycle decisions. Generated image assessments are not retained by default. The explicit save path atomically stores the product, assessment, required front and packaging-information images, and optional extra image. The initial demo data remains synthetic. All images are processed locally and are never sent to OpenAI; only [OCR](../Glossary.md#ocr) text and reviewed product data leave the application.
 
 ## 10. Size and Performance
 
@@ -111,8 +109,8 @@ Query results are bounded, provider searches are throttled and cached, and exter
 
 ## 11. Quality
 
-Real API acceptance tests use RestAssured, Cucumber/JUnit and an isolated PostgreSQL server; no database is mocked. Controlled OCR and language-model adapters make semantic scenarios repeatable while production uses local RapidOCR and OpenAI. A controlled HTTP provider fixture tests adapter mapping, persistence and User-Agent handling. Browser checks exercise React CRUD, identity isolation, admin review, the two image-model calls and a mobile viewport. Evidence and exact exclusions are in the [Submission Status](../submissions/week-08/README.md).
+Real [API](../Glossary.md#api) acceptance tests use RestAssured, Cucumber/JUnit and an isolated PostgreSQL server; no database is mocked. Controlled [OCR](../Glossary.md#ocr) and language-model adapters make semantic scenarios repeatable while production uses local RapidOCR and OpenAI. A controlled [HTTP](../Glossary.md#http) provider fixture tests adapter mapping, persistence and User-Agent handling. Browser checks exercise React [CRUD](../Glossary.md#crud), identity isolation, admin review, the two image-model calls and a mobile viewport. Evidence and exact exclusions are in the [Submission Status](../submissions/week-08/README.md).
 
 Docker-backed acceptance testing has two intentionally separate trust boundaries. The persistent-safe suite connects to the application database, applies pending versioned schema migrations, disables external product imports and compares deterministic fingerprints of every application table before and after each scenario. It fails on any stored-row change. The reset-capable suite uses the separate `eatinghalal_test` database for fixture creation and cleanup. Reset execution requires an explicit opt-in, verifies `current_database()` against the configured target and refuses an external database whose name does not end in `_test`. Commands and operating details are in the [local setup guide](../setup/local-demo.md).
 
-The five current-semester use cases have executable API acceptance coverage. OCR itself has a bundled CPU-model smoke test; scenario tests use controlled OCR and language-model adapters while exercising real image decoding, HTTP, schema validation and PostgreSQL persistence. The [Week 08 contribution record](../submissions/week-08/human-contribution.md) remains the historical record for that submission.
+The five current-semester use cases have executable [API](../Glossary.md#api) acceptance coverage. [OCR](../Glossary.md#ocr) itself has a bundled [CPU](../Glossary.md#cpu)-model smoke test; scenario tests use controlled [OCR](../Glossary.md#ocr) and language-model adapters while exercising real image decoding, [HTTP](../Glossary.md#http), schema validation and PostgreSQL persistence. The [Week 08 contribution record](../submissions/week-08/human-contribution.md) remains the historical record for that submission.

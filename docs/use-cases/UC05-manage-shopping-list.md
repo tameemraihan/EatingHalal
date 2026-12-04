@@ -24,11 +24,9 @@
 6. [Extension Points](#6-extension-points)
    - [6.1 Product Selected from Shopping List](#61-product-selected-from-shopping-list)
 
-> Implementation status: Implemented: authenticated Create, Read, quantity Update, Delete and Clear with PostgreSQL persistence and server-side ownership checks. See [the project README](../../README.md#implementation-status).
-
 ## 1. Brief Description
 
-A **User** manages a personal shopping list of halal-approved products. The user can view saved products, add a product from its halal assessment result, change saved quantities, remove individual products, or clear the entire list. The shopping list helps users retain products they intend to purchase or revisit during shopping.
+A **User** manages a personal shopping list of products with a current stored Halal assessment. The user can view saved products, add a product from its stored assessment result, change saved quantities, remove individual products, or clear the entire list. The shopping list helps users retain products they intend to purchase or revisit during shopping.
 
 **Primary actor:** User<br>
 **Supporting actors:** None<br>
@@ -121,11 +119,11 @@ The shopping list screen shall be understandable without prior training. Add, re
 
 ### 3.4 Interfaces and Availability
 
-The web application communicates with its backend over HTTP and HTTPS. If the shopping list database is unavailable, the system shall inform the user and not present stale or incomplete list data.
+The web application communicates with its backend over [HTTP](../Glossary.md#http) and [HTTPS](../Glossary.md#https). If the shopping list database is unavailable, the system shall inform the user and not present stale or incomplete list data.
 
 ### 3.5 Quantity and Ownership
 
-Every saved quantity shall be between 1 and 999. All list reads and changes shall use the authenticated user identity established by the backend, not an owner ID supplied by the client. Only products with a current stored Halal assessment may be added. Existing entries shall show their current status if later assessment evidence changes it. Invalid or unauthorized changes shall leave stored data unchanged.
+Every saved quantity shall be between 1 and 999. All list reads and changes shall use the authenticated user identity established by the backend, not an owner [ID](../Glossary.md#id) supplied by the client. Only products with a current stored Halal assessment may be added. Existing entries shall show their current status if later assessment evidence changes it. Invalid or unauthorized changes shall leave stored data unchanged.
 
 ## 4. Preconditions
 
