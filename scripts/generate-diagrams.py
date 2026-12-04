@@ -63,6 +63,11 @@ migrations = sorted((root / 'backend/src/main/resources/db/migration').glob('V*.
 sql = '\n'.join(migration.read_text() for migration in migrations)
 lines = ['@startuml', '!pragma layout smetana', 'skinparam shadowing false', 'title EatingHalal — PostgreSQL schema from Flyway migration']
 relations = []
+added_columns = {}
+for table, definition in re.findall(
+    r'ALTER TABLE (\w+)\s+ADD COLUMN (.*?);', sql, re.S
+):
+    added_columns.setdefault(table, []).append(definition.strip())
 for table, body in re.findall(r'CREATE TABLE (\w+) \((.*?)\);', sql, re.S):
     lines.append(f'entity {table} {{')
     # Split columns only at top-level commas; CHECK and UNIQUE also contain parentheses.
@@ -72,7 +77,7 @@ for table, body in re.findall(r'CREATE TABLE (\w+) \((.*?)\);', sql, re.S):
         if character == ',' and depth == 0:
             chunks.append(body[start:index].strip()); start = index + 1
     chunks.append(body[start:].strip())
-    for column in chunks:
+    for column in chunks + added_columns.get(table, []):
         match = re.match(r'(\w+)\s+(UUID|VARCHAR\(\d+\)|TEXT|INTEGER|TIMESTAMP WITH TIME ZONE)', column)
         if not match:
             continue

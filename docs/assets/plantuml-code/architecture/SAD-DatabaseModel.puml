@@ -19,6 +19,8 @@ entity product {
   * source: VARCHAR(80)
   * source_url: TEXT
   * retrieved_at: TIMESTAMP WITH TIME ZONE
+  * manufacturer_address: VARCHAR(500)
+  * image_url: TEXT
 }
 entity halal_assessment {
   * id: UUID <<PK>>
@@ -29,6 +31,7 @@ entity halal_assessment {
   * input_snapshot: TEXT
   * evaluator_version: VARCHAR(100)
   * assessed_at: TIMESTAMP WITH TIME ZONE
+  * model_output: TEXT
 }
 entity shopping_list_entry {
   * id: UUID <<PK>>

@@ -48,7 +48,7 @@ Vite proxies /api to the running backend on port 8080. For the integrated demo, 
 
 ## Product data
 
-External lookup is off by default for deterministic local demos. Set OFF_ENABLED=true to enable Open Food Facts fallback when no local product name matches. OFF_USER_AGENT can supply an application/contact identifier. Imported records retain the provider product code for deduplication, plus source [URL](../Glossary.md#url) and retrieval time. The provider code is not searchable through the [UI](../Glossary.md#ui) or [API](../Glossary.md#api). Provider ingredients/labels are not confirmed EatingHalal verdicts. Read the [Open Food Facts API requirements](https://openfoodfacts.github.io/openfoodfacts-server/api/) and [data license](https://world.openfoodfacts.org/data); the [UI](../Glossary.md#ui) includes attribution. No images are submitted to Open Food Facts by this implementation.
+External lookup is off by default for deterministic local demos. Set OFF_ENABLED=true to query Open Food Facts on every non-empty product-name search and merge its results with stored matches. OFF_USER_AGENT can supply an application/contact identifier. Imported records retain the provider product code for stable deduplication, plus source [URL](../Glossary.md#url), available front-image [URL](../Glossary.md#url) and retrieval time. Repeated searches therefore keep showing external choices while resolving an already imported choice to the same stored product and assessment. User-submitted products display their stored front image. The provider code is not searchable through the [UI](../Glossary.md#ui) or [API](../Glossary.md#api). Provider ingredients/labels are not confirmed EatingHalal verdicts. Read the [Open Food Facts API requirements](https://openfoodfacts.github.io/openfoodfacts-server/api/) and [data license](https://world.openfoodfacts.org/data); the [UI](../Glossary.md#ui) includes attribution. No images are submitted to Open Food Facts by this implementation.
 
 ## Demonstrate [CRUD](../Glossary.md#crud)
 
@@ -73,7 +73,7 @@ cd backend
 ./mvnw clean test
 ~~~
 
-This starts an isolated real PostgreSQL server, calls [HTTP](../Glossary.md#http) endpoints and writes `target/cucumber-reset-report.html`, `target/cucumber-reset-report.json` and Surefire reports. All 30 use-case scenarios execute. A separate [CPU](../Glossary.md#cpu)-model smoke test verifies RapidOCR, while the use-case scenarios use controlled [OCR](../Glossary.md#ocr) and language-model output so [JSON](../Glossary.md#json) validation and error cases remain repeatable without [API](../Glossary.md#api) cost. The frontend browser test exercises temporary image assessment and explicit product persistence against the configured OpenAI models.
+This starts an isolated real PostgreSQL server, calls [HTTP](../Glossary.md#http) endpoints and writes `target/cucumber-reset-report.html`, `target/cucumber-reset-report.json` and Surefire reports. All 31 use-case scenarios execute. A separate [CPU](../Glossary.md#cpu)-model smoke test verifies RapidOCR, while the use-case scenarios use controlled [OCR](../Glossary.md#ocr) and language-model output so [JSON](../Glossary.md#json) validation and error cases remain repeatable without [API](../Glossary.md#api) cost. The frontend browser test exercises temporary image assessment and explicit product persistence against the configured OpenAI models.
 
 Two Docker PostgreSQL Cucumber variants are also available. The persistent-safe suite connects to the `eatinghalal` database, applies any pending additive Flyway schema migrations, disables external product imports, and fingerprints every application table before and after each scenario. It performs only read-only or temporary processing and fails if any stored row changes:
 
@@ -81,7 +81,7 @@ Two Docker PostgreSQL Cucumber variants are also available. The persistent-safe 
 sh scripts/run-persistent-cucumber.sh
 ~~~
 
-The resetting suite runs all 28 acceptance scenarios against a separate `eatinghalal_test` database in the same Docker PostgreSQL server:
+The resetting suite runs all 31 acceptance scenarios against a separate `eatinghalal_test` database in the same Docker PostgreSQL server:
 
 ~~~sh
 sh scripts/run-resetting-cucumber.sh

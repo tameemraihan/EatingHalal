@@ -85,7 +85,8 @@ At [step 12 of the basic flow](#21-basic-flow), the user chooses to save the ima
 4. The user may supply one optional extra product image.
 5. The system validates all submitted metadata and images.
 6. The system atomically stores the product, assessment, required images and optional extra image.
-7. The system marks the result as stored and the use case ends.
+7. The system displays the stored front view and a thumbnail gallery of all stored product images. The user may select a thumbnail to view the full image.
+8. The system marks the result as stored and the use case ends.
 
 #### 2.2.5 Incomplete Save Submission
 
@@ -117,11 +118,11 @@ Under normal load, image validation should complete promptly. Local [OCR](../Glo
 
 ### 3.4 Usability
 
-The photo-upload, error, and product-preview screens shall be understandable without prior training. The review screen shall distinguish the required ingredients field from optional product details and permit the user to correct extracted text.
+The photo-upload, error, and product-preview screens shall be understandable without prior training. The review screen shall distinguish the required ingredients field from optional product details and permit the user to correct extracted text. A saved product's detail page shall show its front image prominently and place a thumbnail gallery after the product information. Selecting a thumbnail shall open the corresponding full-size image.
 
 ### 3.5 Interfaces and Availability
 
-The [OCR](../Glossary.md#ocr) engine runs locally. Images shall never be sent to OpenAI; only extracted [OCR](../Glossary.md#ocr) blocks and reviewed product data are sent. Assessment-only images, structured data and results shall not be retained. The explicit save path shall require authentication, mandatory name and description, a front-view image, a packaging-information image, and may accept one extra image. The save shall be atomic so a failed submission retains none of those records. The system shall not pass unreviewed extracted ingredients to the halal assessment pipeline; absent optional metadata shall not prevent a temporary assessment.
+The [OCR](../Glossary.md#ocr) engine runs locally. Images shall never be sent to OpenAI; only extracted [OCR](../Glossary.md#ocr) blocks and reviewed product data are sent. Assessment-only images, structured data and results shall not be retained. The explicit save path shall require authentication, mandatory name and description, a front-view image, a packaging-information image, and may accept one extra image. The save shall be atomic so a failed submission retains none of those records. Public read-only product-image endpoints shall expose only images attached to a stored product. The system shall not pass unreviewed extracted ingredients to the halal assessment pipeline; absent optional metadata shall not prevent a temporary assessment.
 
 ## 4. Preconditions
 
