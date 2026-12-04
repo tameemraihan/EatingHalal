@@ -24,6 +24,7 @@ public final class ApiModels {
       String manufacturerAddress,
       String countryOfOrigin,
       String sourceUrl,
+      String imageUrl,
       Instant retrievedAt,
       String barcode) {
     public static ProductView from(Product product) {
@@ -38,6 +39,7 @@ public final class ApiModels {
           product.manufacturerAddress,
           product.countryOfOrigin,
           product.sourceUrl,
+          product.imageUrl,
           product.retrievedAt,
           product.barcode);
     }
@@ -45,6 +47,8 @@ public final class ApiModels {
 
   public record SearchResult(
       List<ProductView> products, boolean photoUploadOffered, String sourceMessage) {}
+
+  public record ProductImageView(String role, String url) {}
 
   public record AssessmentView(
       UUID id,
@@ -107,6 +111,7 @@ public final class ApiModels {
               "Uploaded packaging image (not saved)",
               canonical.manufacturerAddress(),
               canonical.countryOfOrigin(),
+              "",
               "",
               Instant.now(),
               null);

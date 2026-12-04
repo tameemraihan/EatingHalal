@@ -49,7 +49,9 @@ public class OpenFoodFactsClient implements ProductDataClient {
               .queryParam("action", "process")
               .queryParam("json", 1)
               .queryParam("page_size", 10)
-              .queryParam("fields", "code,product_name,brands,quantity,ingredients_text,labels")
+              .queryParam(
+                  "fields",
+                  "code,product_name,brands,quantity,ingredients_text,labels,image_front_url")
               .build()
               .encode()
               .toUri();
@@ -68,7 +70,8 @@ public class OpenFoodFactsClient implements ProductDataClient {
                     product.path("quantity").asText(""),
                     product.path("ingredients_text").asText(""),
                     product.path("labels").asText(""),
-                    "https://world.openfoodfacts.org/product/" + code));
+                    "https://world.openfoodfacts.org/product/" + code,
+                    product.path("image_front_url").asText("")));
         }
       LookupResult result =
           new LookupResult(
