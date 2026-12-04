@@ -1,9 +1,14 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Box,
   Breadcrumbs,
   Button,
   Chip,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
   Divider,
   Link,
   Paper,
@@ -31,9 +36,11 @@ export default function Assessment({
   onAdd,
   onSave,
   onSignIn,
+  onDelete,
   admin = false,
   backLabel = "Product check",
 }) {
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const { product } = assessment;
   const inList = entries.some((entry) => entry.product.id === product.id);
   return (
@@ -263,10 +270,11 @@ export default function Assessment({
               </Typography>
             </Box>
           </Box>
-          {(!assessment.persisted || assessment.verdict === "Halal") && (
+          {!admin &&
+            (!assessment.persisted || assessment.verdict === "Halal") && (
             <Divider sx={{ my: 2 }} />
           )}
-          {!assessment.persisted ? (
+          {!admin && !assessment.persisted ? (
             <>
               <Button
                 fullWidth
@@ -277,7 +285,7 @@ export default function Assessment({
                 Save this product
               </Button>
             </>
-          ) : assessment.verdict === "Halal" ? (
+          ) : !admin && assessment.verdict === "Halal" ? (
             <Button
               fullWidth
               variant="contained"
@@ -292,8 +300,54 @@ export default function Assessment({
                   : "Sign in to add to your list"}
             </Button>
           ) : null}
+          {admin && assessment.persisted && (
+            <>
+              <Divider sx={{ my: 2 }} />
+              <Button
+                fullWidth
+                color="error"
+                variant="outlined"
+                disabled={busy}
+                onClick={() => setDeleteOpen(true)}
+              >
+                Delete assessment
+              </Button>
+            </>
+          )}
         </Paper>
       </Box>
+      <Dialog
+        open={deleteOpen}
+        onClose={busy ? undefined : () => setDeleteOpen(false)}
+        aria-labelledby="delete-assessment-title"
+      >
+        <DialogTitle id="delete-assessment-title">
+          Delete stored assessment?
+        </DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            This deletes the selected assessment for {product.name}. The stored
+            product and shopping-list entries will remain.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button disabled={busy} onClick={() => setDeleteOpen(false)}>
+            Cancel
+          </Button>
+          <Button
+            color="error"
+            variant="contained"
+            disableElevation
+            disabled={busy}
+            onClick={() => {
+              setDeleteOpen(false);
+              onDelete(assessment.id);
+            }}
+          >
+            Delete assessment
+          </Button>
+        </DialogActions>
+      </Dialog>
     </section>
   );
 }

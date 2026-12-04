@@ -322,6 +322,15 @@ export default function App() {
       navigate("assessment");
     });
   }
+  function deleteAdminAssessment(id) {
+    run(async () => {
+      await request("/api/admin/assessments/" + id, { method: "DELETE" });
+      setAssessment(null);
+      await refreshAdmin();
+      navigate("admin");
+      setNotice("Stored assessment deleted.");
+    });
+  }
   const tab =
     route === "list" || (route === "assessment" && assessmentOrigin === "list")
       ? 1
@@ -532,6 +541,7 @@ export default function App() {
               setSaveOpen(true);
             }}
             onSignIn={() => setAccountOpen(true)}
+            onDelete={deleteAdminAssessment}
           />
         )}
         {route === "list" && (
