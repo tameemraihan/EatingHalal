@@ -23,14 +23,12 @@
 6. [Extension Points](#6-extension-points)
    - [6.1 Structured Product Data Prepared](#61-structured-product-data-prepared)
 
-> Implementation status: Implemented: JPEG, PNG and WebP decoding and validation, CPU-based OCR, schema-constrained OpenAI structuring, backend format validation, missing-field reporting, temporary assessment and an explicit authenticated save flow. HEIC/HEIF is unsupported. Assessment-only inputs and results are not retained; explicitly saved products retain two required images and an optional third image. See [the project README](../../README.md#implementation-status).
-
 ## 1. Brief Description
 
-A **User** chooses the packaging-image option directly or after an unsuccessful search, then supplies an existing gallery image or a newly captured image of packaged food. The system validates the image, uses a local CPU-based Optical Character Recognition (OCR) engine to extract positioned text blocks, and asks OpenAI to structure the ingredients and available manufacturing details. The backend validates the model response format before the user reviews the canonical product data. OCR wording differences do not block the response. The resulting assessment remains temporary unless the signed-in user explicitly saves a complete product submission.
+A **User** chooses the packaging-image option directly or after an unsuccessful search, then selects an image of packaged food with the browser's file picker. The system validates the image, uses a local [CPU](../Glossary.md#cpu)-based Optical Character Recognition ([OCR](../Glossary.md#ocr)) engine to extract positioned text blocks, and asks OpenAI to reconstruct the label text and structure the ingredients and available manufacturing details. The backend validates the model response format before the user reviews the canonical product data. [OCR](../Glossary.md#ocr) wording differences do not block the response. The resulting assessment remains temporary unless the signed-in user explicitly saves a complete product submission.
 
 **Primary actor:** User<br>
-**Supporting actors:** Local Optical Character Recognition (OCR) engine; OpenAI API<br>
+**Supporting actors:** Local Optical Character Recognition ([OCR](../Glossary.md#ocr)) engine; OpenAI [API](../Glossary.md#api)<br>
 **Trigger:** The user wants to identify a packaged product by uploading a photo of its packaging.
 
 ## 2. Flow of Events
@@ -40,11 +38,11 @@ A **User** chooses the packaging-image option directly or after an unsuccessful 
 1. The user chooses to upload a product packaging photo.
 2. The user selects and uploads a photo.
 3. The system validates the image file.
-4. The system processes the valid image with the local OCR engine.
-5. The OCR engine extracts recognised text and confidence scores from the image.
+4. The system processes the valid image with the local [OCR](../Glossary.md#ocr) engine.
+5. The [OCR](../Glossary.md#ocr) engine extracts recognised text and confidence scores from the image.
 6. The system evaluates the extracted text and its confidence.
-7. OpenAI structures the available ingredients, product name, manufacturer, address, and country-of-origin data using the OCR blocks and coordinates.
-8. The backend validates the required JSON structure, required fields and confidence ranges without rejecting OCR/model wording differences.
+7. OpenAI reconstructs readable full-label text and structures the available ingredients, product name, manufacturer, address, and country-of-origin data using the [OCR](../Glossary.md#ocr) blocks and coordinates. It also reports uncertain fragments.
+8. The backend validates the required [JSON](../Glossary.md#json) structure, required fields, confidence ranges, full-label text, and uncertainty list without rejecting [OCR](../Glossary.md#ocr)/model wording differences.
 9. The system prepares the validated data in the canonical product-data format used by the halal assessment pipeline.
 10. The user reviews or corrects the ingredients and requests a best-shot assessment.
 11. The system returns the validated assessment without persisting the image, product data or assessment.
@@ -107,15 +105,15 @@ At [step 5 of alternative flow 2.2.4](#224-explicitly-save-the-product), a manda
 
 ### 3.1 Image Validation
 
-The system shall validate the uploaded file before processing it and shall reject unsupported, corrupted, or empty image files.
+The system shall validate the uploaded file before processing it and shall reject unsupported, corrupted, empty, or oversized image files. The implemented interface accepts [JPEG](../Glossary.md#jpeg), [PNG](../Glossary.md#png), and WebP files up to 5 [MB](../Glossary.md#mb), and the backend rejects decoded images over 20 megapixels. [HEIC](../Glossary.md#heic) and [HEIF](../Glossary.md#heif) are unsupported.
 
 ### 3.2 Product Information
 
-OpenAI shall return the configured JSON structure for ingredients and optional product details. The backend shall reject unknown or missing response fields and invalid confidence values, but shall not reject a structurally valid response because its evidence wording differs from the OCR text. Ingredients are the only field required to continue to assessment; other details shall not block it when absent. Product name and description become mandatory only when the user explicitly saves the product.
+OpenAI shall return the configured [JSON](../Glossary.md#json) structure for ingredients, reconstructed full-label text, uncertainty reporting, and optional product details. The backend shall reject unknown or missing response fields and invalid confidence values, but shall not reject a structurally valid response because its evidence wording differs from the [OCR](../Glossary.md#ocr) text. Ingredients are the only field required to continue to assessment; other details shall not block it when absent. Product name and description become mandatory only when the user explicitly saves the product.
 
 ### 3.3 Response Time
 
-Under normal load, image validation should complete promptly. Local OCR and OpenAI processing shall use bounded request timeouts.
+Under normal load, image validation should complete promptly. Local [OCR](../Glossary.md#ocr) and OpenAI processing shall use bounded request timeouts.
 
 ### 3.4 Usability
 
@@ -123,13 +121,13 @@ The photo-upload, error, and product-preview screens shall be understandable wit
 
 ### 3.5 Interfaces and Availability
 
-The OCR engine runs locally. Images shall never be sent to OpenAI; only extracted OCR blocks and reviewed product data are sent. Assessment-only images, structured data and results shall not be retained. The explicit save path shall require authentication, mandatory name and description, a front-view image, a packaging-information image, and may accept one extra image. The save shall be atomic so a failed submission retains none of those records. The system shall not pass unreviewed extracted ingredients to the halal assessment pipeline; absent optional metadata shall not prevent a temporary assessment.
+The [OCR](../Glossary.md#ocr) engine runs locally. Images shall never be sent to OpenAI; only extracted [OCR](../Glossary.md#ocr) blocks and reviewed product data are sent. Assessment-only images, structured data and results shall not be retained. The explicit save path shall require authentication, mandatory name and description, a front-view image, a packaging-information image, and may accept one extra image. The save shall be atomic so a failed submission retains none of those records. The system shall not pass unreviewed extracted ingredients to the halal assessment pipeline; absent optional metadata shall not prevent a temporary assessment.
 
 ## 4. Preconditions
 
 1. The EatingHalal web application is available to the user.
 2. The user has a photo of a packaged food product to upload.
-3. The local OCR engine and OpenAI API are available.
+3. The local [OCR](../Glossary.md#ocr) engine and OpenAI [API](../Glossary.md#api) are available.
 
 ## 5. Postconditions
 
