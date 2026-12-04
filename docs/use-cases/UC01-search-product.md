@@ -20,7 +20,7 @@
 
 ## 1. Brief Description
 
-A **User** searches for a packaged food product by entering its name. The system searches the hosted product database first and queries an enabled external product data source when there is no local match, then presents matching products. When no match is found, the user can start [Upload Product Packaging Photo (UC03)](UC03-upload-product-photo.md) or refine the search.
+A **User** searches for a packaged food product by entering its name. The system searches the hosted product database and an enabled external product data source, merges their matching products without duplicates, and presents the combined results. Repeating a search continues to include available external results even when matching products have already been stored. When no match is found, the user can start [Upload Product Packaging Photo (UC03)](UC03-upload-product-photo.md) or refine the search.
 
 **Primary actor:** User<br>
 **Supporting actors:** External product data sources<br>
@@ -32,17 +32,18 @@ A **User** searches for a packaged food product by entering its name. The system
 
 1. The user enters a product name.
 2. The system searches the hosted product database for products matching the entered name.
-3. If the hosted database has no match, the system queries an enabled external product data source, respecting its rate limits.
-4. The system retrieves local matches or persists and retrieves usable external results with source attribution.
-5. The system determines whether any matching products were found.
-6. The system presents the matching products to the user.
-7. The use case ends.
+3. The system queries an enabled external product data source, respecting its rate limits.
+4. The system persists usable external results with source attribution and a stable internal identity.
+5. The system merges stored and external matches and removes duplicates.
+6. The system determines whether any matching products were found.
+7. The system presents the matching products and available front images to the user.
+8. The use case ends.
 
 ### 2.2 Alternative Flows
 
 #### 2.2.1 No Matching Product Found
 
-At [step 5 of the basic flow](#21-basic-flow), no matching product is found.
+At [step 6 of the basic flow](#21-basic-flow), no matching product is found.
 
 1. The system informs the user that no matching product was found.
 2. The system offers the user the option to upload a photo of the product packaging.
@@ -60,7 +61,7 @@ At [step 5 of the basic flow](#21-basic-flow), no matching product is found.
 
 ### 3.1 Search Results
 
-The system shall present enough product information for the user to distinguish between matching products, including the product name and any available manufacturer or package information.
+The system shall present enough product information for the user to distinguish between matching products, including the product name, any available manufacturer or package information, and the provider's front-image link when available. Stored user-submitted products shall use their saved front image. Repeating the same query shall not hide external matches merely because one or more results are already stored.
 
 ### 3.2 Response Time
 
@@ -72,7 +73,7 @@ The initial product-identification screen shall visibly offer both search by pro
 
 ### 3.4 Interfaces and Availability
 
-The web application communicates with its backend and external data sources using the Hypertext Transfer Protocol ([HTTP](../Glossary.md#http)) and Hypertext Transfer Protocol Secure ([HTTPS](../Glossary.md#https)). The system shall not present unavailable external data as a confirmed product match. Open Food Facts is the initial external adapter; it can be disabled for local demos. A source outage or rate limit shall be reported without inventing results.
+The web application communicates with its backend and external data sources using the Hypertext Transfer Protocol ([HTTP](../Glossary.md#http)) and Hypertext Transfer Protocol Secure ([HTTPS](../Glossary.md#https)). The system shall not present unavailable external data as a confirmed product match. Open Food Facts is the initial external adapter; it can be disabled for local demos. A source outage or rate limit shall be reported without inventing results. External front-image links are displayed but images are not uploaded to the provider.
 
 ## 4. Preconditions
 
