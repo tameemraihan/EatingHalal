@@ -18,7 +18,6 @@ This file tells AI agents how to work in this repository. When the user names a 
 - `frontend/` — React UI and browser verification
 - `docs/architecture/SoftwareArchitectureDocument.md` — architecture and implementation limits
 - `docs/setup/` — installation and local setup guides
-- `docs/submissions/week-XX/` — material specific to each weekly submission
 - `backend/src/test/resources/features/` — Cucumber feature files
 
 **Technology stack:**
