@@ -41,10 +41,10 @@ A **User** chooses the packaging-image option directly or after an unsuccessful 
 4. The system processes the valid image with the local [OCR](../Glossary.md#ocr) engine.
 5. The [OCR](../Glossary.md#ocr) engine extracts recognised text and confidence scores from the image.
 6. The system evaluates the extracted text and its confidence.
-7. OpenAI reconstructs readable full-label text and structures the available ingredients, product name, manufacturer, address, and country-of-origin data using the [OCR](../Glossary.md#ocr) blocks and coordinates. It also reports uncertain fragments.
+7. OpenAI uses the [documented packaging-structuring prompt](../prompts/#1-packaging-structuring-prompt), whose executable definition is in the [`LanguageModelPipeline` source](../../backend/src/main/java/com/eatinghalal/service/LanguageModelPipeline.java#L22-L53), to reconstruct readable full-label text and structure the available ingredients, product name, manufacturer, address, and country-of-origin data from the [OCR](../Glossary.md#ocr) blocks and coordinates. It also reports uncertain fragments.
 8. The backend validates the required [JSON](../Glossary.md#json) structure, required fields, confidence ranges, full-label text, and uncertainty list without rejecting [OCR](../Glossary.md#ocr)/model wording differences.
 9. The system prepares the validated data in the canonical product-data format used by the halal assessment pipeline.
-10. The user reviews or corrects the ingredients and requests a best-shot assessment.
+10. The user reviews or corrects the ingredients and requests a best-shot assessment using the [documented assessment prompt](../prompts/#2-halal-assessment-prompt) implemented in the [`LanguageModelPipeline` source](../../backend/src/main/java/com/eatinghalal/service/LanguageModelPipeline.java#L55-L73).
 11. The system returns the validated assessment without persisting the image, product data or assessment.
 12. Unless the user explicitly chooses to save the product, the use case ends with no database write.
 
