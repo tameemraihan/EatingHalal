@@ -22,7 +22,7 @@ import {
   Typography,
   useMediaQuery,
 } from "@mui/material";
-import { PageTitle } from "../components/Shared.jsx";
+import { PageTitle, ProductAvatar } from "../components/Shared.jsx";
 import { verdictColor } from "./Assessment.jsx";
 export default function AdminReview({
   records,
@@ -109,16 +109,19 @@ export default function AdminReview({
             {filtered.map((item, index) => (
               <React.Fragment key={item.id}>
                 <ListItem sx={{ display: "block", p: { xs: 2, sm: 2.5 } }}>
-                  <Box minWidth={0}>
-                    <Typography variant="subtitle2">
-                      {item.product.name}
-                    </Typography>
-                    {item.product.brand && (
-                      <Typography variant="body2" color="text.secondary">
-                        {item.product.brand}
+                  <Stack direction="row" spacing={2} alignItems="center">
+                    <ProductAvatar product={item.product} size={64} />
+                    <Box minWidth={0}>
+                      <Typography variant="subtitle2">
+                        {item.product.name}
                       </Typography>
-                    )}
-                  </Box>
+                      {item.product.brand && (
+                        <Typography variant="body2" color="text.secondary">
+                          {item.product.brand}
+                        </Typography>
+                      )}
+                    </Box>
+                  </Stack>
                   <Stack
                     direction="row"
                     justifyContent="space-between"
@@ -159,6 +162,7 @@ export default function AdminReview({
           >
             <TableHead>
               <TableRow>
+                <TableCell sx={{ width: 104 }}>Image</TableCell>
                 <TableCell sx={{ width: { xs: "35%", sm: "25%" } }}>
                   Product
                 </TableCell>
@@ -176,6 +180,9 @@ export default function AdminReview({
             <TableBody>
               {filtered.map((item) => (
                 <TableRow key={item.id}>
+                  <TableCell>
+                    <ProductAvatar product={item.product} size={72} />
+                  </TableCell>
                   <TableCell sx={{ overflowWrap: "anywhere" }}>
                     <Typography variant="subtitle2">
                       {item.product.name}

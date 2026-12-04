@@ -7,6 +7,7 @@ import com.eatinghalal.web.ApiModels.*;
 import java.util.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -19,6 +20,7 @@ public class ProductLookupService {
     this.external = external;
   }
 
+  @Transactional
   public SearchResult search(String query) {
     if (query == null || query.isBlank())
       return new SearchResult(List.of(), false, "Enter a product name to search.");
@@ -27,29 +29,38 @@ public class ProductLookupService {
       throw new ResponseStatusException(
           HttpStatus.BAD_REQUEST, "Search must be at most 100 characters.");
     List<Product> local = products.findTop30ByNameContainingIgnoreCaseOrderByNameAsc(normalized);
-    if (!local.isEmpty())
-      return new SearchResult(
-          local.stream().map(ProductView::from).toList(), false, "Showing stored products.");
     ProductDataClient.LookupResult lookup = external.search(normalized);
-    List<ProductView> imported = new ArrayList<>();
+    Map<UUID, ProductView> combined = new LinkedHashMap<>();
+    local.forEach(product -> combined.put(product.id, ProductView.from(product)));
     for (ProductDataClient.SourceProduct source : lookup.products()) {
-      Product product =
-          products
-              .findByBarcode(source.barcode())
-              .orElseGet(
-                  () ->
-                      products.save(
-                          new Product(
-                              source.name(),
-                              source.brand(),
-                              source.packageDescription(),
-                              source.ingredients(),
-                              source.labels(),
-                              "Open Food Facts",
-                              source.sourceUrl(),
-                              source.barcode())));
-      imported.add(ProductView.from(product));
+      Product product = importProduct(source);
+      combined.putIfAbsent(product.id, ProductView.from(product));
     }
-    return new SearchResult(imported, imported.isEmpty(), lookup.message());
+    return new SearchResult(
+        new ArrayList<>(combined.values()), combined.isEmpty(), lookup.message());
+  }
+
+  private Product importProduct(ProductDataClient.SourceProduct source) {
+    Optional<Product> existing = products.findByBarcode(source.barcode());
+    if (existing.isPresent()) {
+      Product product = existing.get();
+      if (!source.imageUrl().isBlank() && !source.imageUrl().equals(product.imageUrl)) {
+        product.imageUrl = source.imageUrl();
+        return products.save(product);
+      }
+      return product;
+    }
+    Product product =
+        new Product(
+            source.name(),
+            source.brand(),
+            source.packageDescription(),
+            source.ingredients(),
+            source.labels(),
+            "Open Food Facts",
+            source.sourceUrl(),
+            source.barcode());
+    product.imageUrl = source.imageUrl();
+    return products.save(product);
   }
 }

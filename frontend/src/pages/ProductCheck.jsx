@@ -129,7 +129,7 @@ export default function ProductCheck({
                     sx={{ p: { xs: 2, sm: 2.5 }, alignItems: "flex-start" }}
                   >
                     <ListItemAvatar sx={{ minWidth: { xs: 60, sm: 76 } }}>
-                      <ProductAvatar />
+                      <ProductAvatar product={product} />
                     </ListItemAvatar>
                     <ListItemText
                       disableTypography

@@ -24,8 +24,10 @@ package "Controller — REST request handling" #E7EFF8 {
   class ProductController {
     - lookup: ProductLookupService
     - assessments: AssessmentService
+    - productImages: ProductImageRepository
     + search()
     + assessment()
+    + images()
   }
   class PhotoController {
     - extraction: PackagingExtractionService
@@ -39,6 +41,7 @@ package "Controller — REST request handling" #E7EFF8 {
     - assessments: AssessmentService
     + search()
     + detail()
+    + delete()
   }
   class ShoppingListController {
     - shoppingList: ShoppingListService
@@ -87,6 +90,7 @@ package "Model — application services" #EDF2DB {
     + search()
     + preview()
     + detail()
+    + deleteStoredAssessment()
   }
   class PackagingExtractionService {
     - ocr: OcrClient
@@ -133,6 +137,7 @@ package "Model — domain / persistent entities" #EDF2DB {
     + manufacturerAddress: String
     + countryOfOrigin: String
     + sourceUrl: String
+    + imageUrl: String
     + retrievedAt: Instant
   }
   class ProductImage {
@@ -208,6 +213,7 @@ package "Model — product-source integration" #EDF2DB {
 }
 ProductController ..> ProductLookupService : uses
 ProductController ..> AssessmentService : uses
+ProductController ..> ProductImageRepository : uses
 PhotoController ..> PackagingExtractionService : uses
 PhotoController ..> PhotoProductService : uses
 AdminAssessmentController ..> AssessmentService : uses

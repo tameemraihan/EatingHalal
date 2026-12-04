@@ -71,18 +71,19 @@ public class PhotoProductService {
         extraView == null || extraView.isEmpty() ? null : images.validate(extraView);
 
     Product product =
-        products.save(
-            new Product(
-                name,
-                cleanManufacturer,
-                packageDescription,
-                reviewedIngredients,
-                "",
-                "User-saved packaging submission",
-                "",
-                null,
-                cleanAddress,
-                cleanCountry));
+        new Product(
+            name,
+            cleanManufacturer,
+            packageDescription,
+            reviewedIngredients,
+            "",
+            "User-saved packaging submission",
+            "",
+            null,
+            cleanAddress,
+            cleanCountry);
+    product.imageUrl = "/api/products/" + product.id + "/images/front";
+    products.save(product);
     List<ProductImage> savedImages = new ArrayList<>();
     savedImages.add(image(product, "FRONT", front));
     savedImages.add(image(product, "PACKAGING", packaging));
