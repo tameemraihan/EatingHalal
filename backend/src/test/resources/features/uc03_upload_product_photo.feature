@@ -40,6 +40,7 @@ Feature: Upload a product packaging photo
     Given the user is signed in to save a product
     When the user explicitly saves a complete image product submission
     Then the system persists the product, assessment and required product images
+    And the saved images are available as a gallery and full-size views
 
   Scenario: Reject an incomplete explicit save without retaining data
     Given the user is signed in to save a product
