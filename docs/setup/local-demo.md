@@ -24,7 +24,7 @@ Open http://127.0.0.1:8080. Local accounts are demo, other and admin, each with 
 
 ### Provision a deployment administrator
 
-Do not enable the demo account seeder in a deployment. Configure `DATABASE_URL`, `DATABASE_USER` and `DATABASE_PASSWORD` for the deployed PostgreSQL database, then run the one-time provisioning command from a private terminal:
+The verified public coursework deployment intentionally enables synthetic fixtures and known demo credentials; it must never hold real-user data. For any deployment intended for real users, disable the demo account seeder. Configure `DATABASE_URL`, `DATABASE_USER` and `DATABASE_PASSWORD` for the deployed PostgreSQL database, then run the one-time provisioning command from a private terminal:
 
 ~~~sh
 sh scripts/provision-admin.sh

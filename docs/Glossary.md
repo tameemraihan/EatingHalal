@@ -5,7 +5,7 @@
 | 1 | <a id="ai"></a>**AI** | Artificial Intelligence | Computer systems that perform tasks associated with human intelligence; EatingHalal uses language models for label structuring and ingredient screening. |
 | 2 | <a id="api"></a>**API** | Application Programming Interface | A defined interface through which software components exchange requests and responses. |
 | 3 | <a id="ci"></a>**CI** | Continuous Integration | Automated checking of integrated changes, including tests and builds. |
-| 4 | <a id="cicd"></a>**CI/CD** | Continuous Integration and Continuous Deployment | Automated verification and deployment of checked artifacts; deployment remains gated until its prerequisites are verified. |
+| 4 | <a id="cicd"></a>**CI/CD** | Continuous Integration and Continuous Deployment | Automated verification and deployment of checked artifacts; EatingHalal's gated main-branch deployment is verified. |
 | 5 | <a id="cli"></a>**CLI** | Command-Line Interface | A text-based interface for running commands and automation. |
 | 6 | <a id="cpu"></a>**CPU** | Central Processing Unit | The general-purpose processor used for local image processing, including OCR. |
 | 7 | <a id="crc"></a>**CRC** | Class-Responsibility-Collaboration | A design technique recording a class, its responsibilities, and its collaborators. |
@@ -47,4 +47,4 @@
 | 43 | <a id="uml"></a>**UML** | Unified Modeling Language | A standard visual language used for EatingHalal's system diagrams. |
 | 44 | <a id="url"></a>**URL** | Uniform Resource Locator | The address of a web resource or service endpoint. |
 | 45 | <a id="uuid"></a>**UUID** | Universally Unique Identifier | A 128-bit identifier used for persistent entity keys. |
-| 46 | <a id="vm"></a>**VM** | Virtual Machine | A software-defined computer; the documented classroom deployment uses a Google Cloud VM. |
+| 46 | <a id="vm"></a>**VM** | Virtual Machine | A software-defined computer; EatingHalal's verified public deployment uses a Google Cloud VM. |
