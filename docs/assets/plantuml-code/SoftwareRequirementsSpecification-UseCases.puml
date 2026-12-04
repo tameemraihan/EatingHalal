@@ -1,4 +1,5 @@
-@startuml EatingHalal_UseCases
+@startuml
+!pragma layout smetana
 
 left to right direction
 
@@ -30,7 +31,6 @@ rectangle "EatingHalal" {
   rectangle "Product Discovery" {
     usecase "Search for a Product" as UC01
     usecase "Upload Product\nPackaging Photo" as UC03
-    usecase "Manage Uploaded\nProduct Photos" as UC06
   }
 
   rectangle "Halal Assessment" {
@@ -42,22 +42,14 @@ rectangle "EatingHalal" {
     usecase "Manage Shopping List" as UC05
   }
 
-  rectangle "Community & Profile" {
-    usecase "Manage Community\nFeatures" as UC07
-    usecase "Manage User Profile" as UC08
-  }
-
 }
 
 User -- UC01
 User -- UC02
 User -- UC03
 User -- UC05
-User -- UC07
-User -- UC08
 
 Admin -- UC04
-Admin -- UC06
 
 Services -- UC01
 Services -- UC02

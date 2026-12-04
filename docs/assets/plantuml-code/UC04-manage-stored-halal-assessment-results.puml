@@ -1,4 +1,5 @@
 @startuml
+!pragma layout smetana
 title Manage Stored Halal Assessment Results
 
 |Admin|
@@ -6,23 +7,24 @@ start
 :Open stored assessments;
 
 |System|
-:Retrieve stored assessments;
+:Retrieve up to 30 recent assessments
+matching the product-name query;
 
 note right
   Assessment Results DB
 end note
 
-:Display stored assessments
-and available filters;
+:Display assessments, product-name
+search and status filter;
 
 |Admin|
 repeat
-  :Specify search criteria
-  and filters;
+  :Enter product-name query
+  and choose status;
 
   |System|
-  :Query stored assessments
-  using criteria;
+  :Query assessments by product name;
+  :Filter returned results by status;
 
   note right
     Assessment Results DB

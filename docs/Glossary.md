@@ -1,0 +1,50 @@
+# EatingHalal Glossary
+
+| No. | Abbreviation | Full form | Description |
+| ---: | --- | --- | --- |
+| 1 | <a id="ai"></a>**AI** | Artificial Intelligence | Computer systems that perform tasks associated with human intelligence; EatingHalal uses language models for label structuring and ingredient screening. |
+| 2 | <a id="api"></a>**API** | Application Programming Interface | A defined interface through which software components exchange requests and responses. |
+| 3 | <a id="ci"></a>**CI** | Continuous Integration | Automated checking of integrated changes, including tests and builds. |
+| 4 | <a id="cicd"></a>**CI/CD** | Continuous Integration and Continuous Deployment | Automated verification and deployment of checked artifacts; deployment remains gated until its prerequisites are verified. |
+| 5 | <a id="cli"></a>**CLI** | Command-Line Interface | A text-based interface for running commands and automation. |
+| 6 | <a id="cpu"></a>**CPU** | Central Processing Unit | The general-purpose processor used for local image processing, including OCR. |
+| 7 | <a id="crc"></a>**CRC** | Class-Responsibility-Collaboration | A design technique recording a class, its responsibilities, and its collaborators. |
+| 8 | <a id="crud"></a>**CRUD** | Create, Read, Update and Delete | The four common persistent-data operations; Clear is an additional shopping-list operation. |
+| 9 | <a id="csrf"></a>**CSRF** | Cross-Site Request Forgery | An attack involving unintended authenticated requests; protected EatingHalal mutations require CSRF tokens. |
+| 10 | <a id="dto"></a>**DTO** | Data Transfer Object | An object shaped for transferring data without exposing persistence entities directly. |
+| 11 | <a id="eer"></a>**EER** | Enhanced Entity-Relationship | Extended database modelling covering entities, attributes, keys, and relationships. |
+| 12 | <a id="faq"></a>**FAQ** | Frequently Asked Questions | A collection of recurring questions and answers; no in-application FAQ is currently implemented. |
+| 13 | <a id="fk"></a>**FK** | Foreign Key | A database column or column set referencing a key in another table. |
+| 14 | <a id="heic"></a>**HEIC** | High Efficiency Image Container | An image-container format commonly produced by Apple devices and unsupported by the current upload workflow. |
+| 15 | <a id="heif"></a>**HEIF** | High Efficiency Image File Format | A high-efficiency image format unsupported by the current upload workflow. |
+| 16 | <a id="html"></a>**HTML** | HyperText Markup Language | The markup language used to structure web pages and generated browser reports. |
+| 17 | <a id="http"></a>**HTTP** | Hypertext Transfer Protocol | The protocol used for local browser/backend communication and controlled test services. |
+| 18 | <a id="https"></a>**HTTPS** | Hypertext Transfer Protocol Secure | HTTP protected by transport encryption; external production service calls use HTTPS. |
+| 19 | <a id="id"></a>**ID** | Identifier | A value distinguishing a record, account, product, or other resource. |
+| 20 | <a id="ide"></a>**IDE** | Integrated Development Environment | Software combining source editing, navigation, running, and debugging tools. |
+| 21 | <a id="jar"></a>**JAR** | Java Archive | A packaged Java application or library; EatingHalal produces an executable backend JAR. |
+| 22 | <a id="jdbc"></a>**JDBC** | Java Database Connectivity | The Java interface used to communicate with PostgreSQL. |
+| 23 | <a id="jdk"></a>**JDK** | Java Development Kit | Tools and runtime components used to compile, test, and package Java software. |
+| 24 | <a id="jpeg"></a>**JPEG** | Joint Photographic Experts Group | A compressed image format supported by the packaging-image workflow. |
+| 25 | <a id="jpa"></a>**JPA** | Jakarta Persistence API | The persistence specification used through Spring Data and Hibernate. |
+| 26 | <a id="json"></a>**JSON** | JavaScript Object Notation | A structured text format used for API messages and validated model responses. |
+| 27 | <a id="mb"></a>**MB** | Megabyte | A unit used for uploaded-file size limits. |
+| 28 | <a id="mvc"></a>**MVC** | Model-View-Controller | An architectural pattern separating presentation, request coordination, and application responsibilities. |
+| 29 | <a id="na"></a>**N/A** | Not Applicable | Marks a requirement or field that does not apply. |
+| 30 | <a id="ocr"></a>**OCR** | Optical Character Recognition | Conversion of text visible in an image into machine-readable text; EatingHalal runs OCR locally. |
+| 31 | <a id="pk"></a>**PK** | Primary Key | A database column or column set uniquely identifying each table row. |
+| 32 | <a id="png"></a>**PNG** | Portable Network Graphics | A lossless image format used for documentation diagrams and supported packaging uploads. |
+| 33 | <a id="rest"></a>**REST** | Representational State Transfer | An architectural style for resource-oriented web interfaces. |
+| 34 | <a id="rup"></a>**RUP** | Rational Unified Process | An iterative development process organised around phases, disciplines, and architecture. |
+| 35 | <a id="sad"></a>**SAD** | Software Architecture Document | The document describing EatingHalal's architectural views and implementation boundaries. |
+| 36 | <a id="scp"></a>**SCP** | Secure Copy Protocol | A file-transfer mechanism over SSH used by the prepared deployment workflow. |
+| 37 | <a id="srs"></a>**SRS** | Software Requirements Specification | The document defining EatingHalal's scope, actors, use cases, and requirements. |
+| 38 | <a id="ssh"></a>**SSH** | Secure Shell | An encrypted protocol for remote command execution and file-transfer authentication. |
+| 39 | <a id="tbd"></a>**TBD** | To Be Determined | Marks a decision or value that has not yet been established. |
+| 40 | <a id="uc"></a>**UC** | Use Case | A goal-oriented description of an actor's interaction with the system. |
+| 41 | <a id="ucd"></a>**UCD** | Use Case Diagram | A diagram showing actors, use cases, and their relationships. |
+| 42 | <a id="ui"></a>**UI** | User Interface | The screens and controls through which a person interacts with EatingHalal. |
+| 43 | <a id="uml"></a>**UML** | Unified Modeling Language | A standard visual language used for EatingHalal's system diagrams. |
+| 44 | <a id="url"></a>**URL** | Uniform Resource Locator | The address of a web resource or service endpoint. |
+| 45 | <a id="uuid"></a>**UUID** | Universally Unique Identifier | A 128-bit identifier used for persistent entity keys. |
+| 46 | <a id="vm"></a>**VM** | Virtual Machine | A software-defined computer; the documented classroom deployment uses a Google Cloud VM. |

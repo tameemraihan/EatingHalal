@@ -15,8 +15,22 @@ for source in sources:
         kind, name = match.groups()
         if source.parent.name in ('model', 'service', 'repository', 'web', 'integration') and name not in ('ApiModels', 'ApiExceptionHandler'):
             classes[name] = (kind, source.parent.name, code)
+frontend_sources = [root / 'frontend/src/App.jsx']
+frontend_sources += sorted((root / 'frontend/src/pages').glob('*.jsx'))
+frontend_sources += sorted((root / 'frontend/src/components').glob('*.jsx'))
+frontend_components = []
+for source in frontend_sources:
+    match = re.search(r'export default function (\w+)\s*\(', source.read_text())
+    if match:
+        frontend_components.append(match.group(1))
 
-lines = ['@startuml', '!pragma layout smetana', 'skinparam classAttributeIconSize 0', 'skinparam shadowing false', 'title EatingHalal — classes extracted from production source', 'package "View — React presentation" #EDF2DB {', '  class "App (React component)" as ReactApp <<component>>', '  class "Entry (React component)" as ReactEntry <<component>>', '}', 'ReactApp --> ReactEntry : renders']
+lines = ['@startuml', '!pragma layout smetana', 'skinparam classAttributeIconSize 0', 'skinparam shadowing false', 'title EatingHalal — classes extracted from production source', 'package "View — React presentation" #EDF2DB {']
+for component in frontend_components:
+    lines.append(f'  class "{component} (React component)" as React{component} <<component>>')
+lines.append('}')
+for component in frontend_components:
+    if component != 'App':
+        lines.append(f'ReactApp --> React{component} : renders')
 for package, label, color in [('web','Controller — REST request handling','#E7EFF8'),('service','Model — application services','#EDF2DB'),('model','Model — domain / persistent entities','#EDF2DB'),('repository','Model — framework-generated repositories','#EDF2DB'),('integration','Model — product-source integration','#EDF2DB')]:
     lines.append(f'package "{label}" {color} {{')
     for name, (kind, location, code) in classes.items():
@@ -42,7 +56,7 @@ for name, (kind, package, code) in classes.items():
     for contract in re.findall(r'implements (\w+)', code):
         if contract in classes:
             lines.append(f'{name} ..|> {contract}')
-lines += ['ReactApp ..> ProductController : HTTP', 'ReactApp ..> ShoppingListController : HTTP', 'ReactApp ..> AdminAssessmentController : HTTP', 'ReactApp ..> SessionController : HTTP', 'ReactApp ..> PhotoController : HTTP', 'note bottom', 'Classes, fields and dependency types are extracted from Java source.', 'React component names are extracted from the frontend design.', 'Method parameter detail and framework classes are omitted for readability.', 'end note', '@enduml']
+lines += ['ReactApp ..> ProductController : HTTP', 'ReactApp ..> ShoppingListController : HTTP', 'ReactApp ..> AdminAssessmentController : HTTP', 'ReactApp ..> SessionController : HTTP', 'ReactApp ..> PhotoController : HTTP', 'note bottom', 'Java classes, fields and dependency types are extracted from production source.', 'Default-exported React component names are extracted from App, pages and components.', 'Method parameter detail and framework classes are omitted for readability.', 'end note', '@enduml']
 (output / 'SAD-ClassDiagram.puml').write_text('\n'.join(lines) + '\n')
 
 migrations = sorted((root / 'backend/src/main/resources/db/migration').glob('V*.sql'))
