@@ -1,0 +1,16 @@
+# Consolidates each contributor's multiple git identities to one canonical name+email.
+# Attribution-only: this does NOT rewrite history, it only changes how tools
+# (git shortlog, git blame, git log) display and group authors.
+# Format: Canonical Name <canonical-email>  Other Name <other-email>
+
+# Benjamin (Software Architect / Integrator)
+Benjamin <67109433+JamesBenji@users.noreply.github.com> JamesBenji <67109433+JamesBenji@users.noreply.github.com>
+Benjamin <67109433+JamesBenji@users.noreply.github.com> Mubiru <>
+
+# Tamim (Project Manager / Analyst)
+Tamim <117438969+tameemraihan@users.noreply.github.com> tameemraihan <117438969+tameemraihan@users.noreply.github.com>
+Tamim <117438969+tameemraihan@users.noreply.github.com> tameemcpj <117438969+tameemraihan@users.noreply.github.com>
+
+# Taha (Test / Configuration / Deployment Manager)
+Taha Jahangiri <tahajahangiri77@gmail.com> tahajahangiri77 <tahajahangiri77@gmail.com>
+Taha Jahangiri <tahajahangiri77@gmail.com> Taha Jahangiri <tahajahangiri@Tahas-MacBook-Air.local>
