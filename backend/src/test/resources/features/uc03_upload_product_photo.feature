@@ -46,3 +46,8 @@ Feature: Upload a product packaging photo
     Given the user is signed in to save a product
     When the user attempts to save an incomplete image product submission
     Then the system rejects the save and stores no image-derived product data
+
+  Scenario: Reject a valid image in an unsupported format
+    Given the user has selected a valid image in an unsupported format
+    When the user uploads the unsupported packaging image
+    Then the system rejects the unsupported image format
