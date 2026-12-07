@@ -63,3 +63,13 @@ definitions implemented; PostgreSQL available for the persistent suite.
 
 CI runs both automatically on every push to `main` before a release artifact is built.
 
+## 6. Candidate edge cases to add (backlog)
+
+These are gaps identified while compiling this plan — each should become a new
+scenario + a YouTrack ticket:
+
+- **UC01:** search term with leading/trailing whitespace and mixed case returns the same match.
+- **UC03:** reject an unsupported image format (e.g. `.bmp`/`.gif`) with a clear message.
+- **UC05:** adding a product when the list is at an upper bound (if a cap exists) behaves predictably.
+- **Security (persistent):** an authenticated user cannot read another user's stored assessment by guessing its id.
+
