@@ -41,3 +41,13 @@ Helper scripts: `scripts/run-resetting-cucumber.sh`, `scripts/run-persistent-cuc
 | **UC05 Manage shopping list** | `features/uc05_manage_shopping_list.feature` | View populated/empty list; Add product; Prevent duplicates; Remove product; Clear list; Update quantity; Reject invalid quantity; Second user cannot update another's list; Do not save a Haram-assessed product; Reject mutation without CSRF token |
 | **Persistence & security** | `persistent-features/persistent_database.feature` | Search without importing; Inspect image input options; Produce a temporary assessment; Deny anonymous access to protected resources |
 
+## 4. Entry and exit criteria
+
+**Entry:** feature files reviewed against the use case/activity diagram; step
+definitions implemented; PostgreSQL available for the persistent suite.
+
+**Exit (per release to main):**
+- Both Cucumber suites pass in CI (`.github/workflows/ci-cd.yml`).
+- Every UC01–UC05 scenario above is green.
+- No scenario is `@ignore`d without a tracked YouTrack ticket explaining why.
+
