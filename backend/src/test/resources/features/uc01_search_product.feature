@@ -44,3 +44,9 @@ Feature: Search for a product
     And the user repeats the search for "Milk"
     Then both external products remain visible
     And the external result "Milk Drink" retains its stored assessment
+
+  Scenario: Normalise whitespace and letter case in product search
+    Given the hosted database contains a product named "Haribo Goldbears"
+    When the user searches for "  hArIbO gOlDbEaRs  "
+    Then the system displays the matching products
+    And the search results include the product "Haribo Goldbears"

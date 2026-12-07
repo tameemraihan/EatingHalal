@@ -967,4 +967,48 @@ public class UseCaseSteps {
     ImageIO.write(image, "png", output);
     return output.toByteArray();
   }
+
+  @Then("the search results include the product {string}")
+  public void searchResultsIncludeProduct(String name) {
+    assertEquals(200, response.statusCode());
+    List<String> names = response.jsonPath().getList("products.name");
+    assertTrue(names.contains(name));
+  }
+
+  @Given("the user has selected a valid image in an unsupported format")
+  public void unsupportedFormatPackagingImage() throws IOException {
+    packagingImage = gifImageBytes();
+  }
+
+  @When("the user uploads the unsupported packaging image")
+  public void uploadUnsupportedPackagingImage() {
+    response =
+        mutation()
+            .multiPart("photo", "packaging.gif", packagingImage, "image/gif")
+            .post("/api/photos");
+  }
+
+  @Then("the system rejects the unsupported image format")
+  public void unsupportedImageFormatError() {
+    assertEquals(400, response.statusCode());
+    assertTrue(response.<String>path("message").contains("JPEG, PNG or WebP"));
+  }
+
+  @When("the user requests the stored assessment by its ID")
+  public void ordinaryUserRequestsAssessmentById() {
+    response = request().get("/api/admin/assessments/" + selectedAssessment);
+  }
+
+  @Then("the system denies access to the stored assessment detail")
+  public void deniesAssessmentDetail() {
+    assertEquals(403, response.statusCode());
+    assertFalse(response.asString().contains("justification"));
+  }
+
+  private byte[] gifImageBytes() throws IOException {
+    BufferedImage image = new BufferedImage(100, 100, BufferedImage.TYPE_INT_RGB);
+    ByteArrayOutputStream output = new ByteArrayOutputStream();
+    ImageIO.write(image, "gif", output);
+    return output.toByteArray();
+  }
 }
