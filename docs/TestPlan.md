@@ -51,3 +51,15 @@ definitions implemented; PostgreSQL available for the persistent suite.
 - Every UC01–UC05 scenario above is green.
 - No scenario is `@ignore`d without a tracked YouTrack ticket explaining why.
 
+## 5. How to run the tests
+
+~~~sh
+# Resetting suite (isolated, fast)
+./scripts/run-resetting-cucumber.sh
+
+# Persistent suite (needs a running PostgreSQL; read-only)
+./scripts/run-persistent-cucumber.sh
+~~~
+
+CI runs both automatically on every push to `main` before a release artifact is built.
+
