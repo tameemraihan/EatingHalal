@@ -30,3 +30,14 @@ Two suites are run:
 Runners: `CucumberTest` (resetting) and `PersistentDatabaseCucumberIT` (persistent).
 Helper scripts: `scripts/run-resetting-cucumber.sh`, `scripts/run-persistent-cucumber.sh`.
 
+## 3. Use-case → scenario traceability matrix
+
+| Use case | Feature file | Scenarios verifying it |
+| --- | --- | --- |
+| **UC01 Search for a product** | `features/uc01_search_product.feature` | Display matching products; Offer photo upload when no match; Start photo upload after unsuccessful search; Import external result when no local match; Keep full external catalogue on repeated search |
+| **UC02 View halal status** | `features/uc02_view_halal_status.feature` | Display a stored assessment; Create and store an assessment when none exists; Do not present an unsupported assessment as confirmed |
+| **UC03 Upload product photo** | `features/uc03_upload_product_photo.feature` | Extract canonical data from a valid photo; Reject an invalid image and accept a replacement; Request a clearer photo when text unreadable; Continue when optional details missing; Save complete image-derived product only on explicit request; Reject incomplete explicit save |
+| **UC04 Manage stored assessments** | `features/uc04_manage_stored_halal_assessment_results.feature` | View a matching stored assessment; Show no results for unmatched criteria; Refine a stored-assessment search; Delete a stored assessment; Prevent unauthorised access; Prevent unauthorised deletion |
+| **UC05 Manage shopping list** | `features/uc05_manage_shopping_list.feature` | View populated/empty list; Add product; Prevent duplicates; Remove product; Clear list; Update quantity; Reject invalid quantity; Second user cannot update another's list; Do not save a Haram-assessed product; Reject mutation without CSRF token |
+| **Persistence & security** | `persistent-features/persistent_database.feature` | Search without importing; Inspect image input options; Produce a temporary assessment; Deny anonymous access to protected resources |
+
