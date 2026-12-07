@@ -48,3 +48,9 @@ Feature: Manage stored halal assessment results
     When the user attempts to delete the stored assessment
     Then the system denies access to the stored assessments
     And the selected stored assessment remains unchanged
+
+  Scenario: Prevent an authenticated non-admin user from reading a stored assessment by ID
+    Given stored halal assessments are available
+    And an unauthorised user attempts to open the stored assessments
+    When the user requests the stored assessment by its ID
+    Then the system denies access to the stored assessment detail
