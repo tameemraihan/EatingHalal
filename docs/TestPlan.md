@@ -73,3 +73,7 @@ scenario + a YouTrack ticket:
 - **UC05:** adding a product when the list is at an upper bound (if a cap exists) behaves predictably.
 - **Security (persistent):** an authenticated user cannot read another user's stored assessment by guessing its id.
 
+## 7. Risks
+
+- OCR extraction (UC03) depends on image quality; scenarios use controlled fixtures, so real-world photos may behave differently.
+- Halal verdicts depend on aggregated external data; tests use synthetic data to avoid presenting misleading real certifications.
