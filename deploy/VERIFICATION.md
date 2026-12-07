@@ -18,3 +18,18 @@ tokens, or environment-file contents here._
 | PostgreSQL version | `__________` (expected: 16) |
 | Release commit (the `COMMIT` marker) | `__________` |
 
+## 2. Steps performed
+
+Follow [SETUP.md](SETUP.md) and the release flow in [README.md](README.md).
+Record the outcome of each checkpoint.
+
+- [ ] Runtime baseline tools present (`java`, `curl`, `flock`, `realpath`, `sha256sum`, `ss`, `systemctl`) — result: `__________`
+- [ ] PostgreSQL 16 installed and listening on loopback only — result: `__________`
+- [ ] Least-privilege role + database created; `SELECT current_user, current_database();` returns the expected values — result: `__________`
+- [ ] Shared runtime directories created with the documented owners/modes — result: `__________`
+- [ ] Protected `application.env` created (mode 0640, owned root:eatinghalal) — result: `__________`
+- [ ] Release artifact activated via `activate-release.sh` (checksum + COMMIT verified) — result: `__________`
+- [ ] `eatinghalal.service` is active and owns port 8080 — result: `__________`
+- [ ] Local HTTP check returns success — result: `__________`
+- [ ] App reachable over HTTP/HTTPS from a browser; a core flow works (e.g. add to shopping list, refresh, item persists) — result: `__________`
+
