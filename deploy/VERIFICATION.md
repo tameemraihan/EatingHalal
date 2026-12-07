@@ -41,3 +41,12 @@ CRUD flow worked. (Store large captures under `docs/assets/` and link them here.
 - Evidence 1: `__________`
 - Evidence 2: `__________`
 
+## 4. Discrepancies found and documentation fixes
+
+List anything where the real steps differed from what SETUP.md/README.md say
+(missing prerequisite, wrong port, unclear command, etc.), and the doc change made.
+
+| Discrepancy observed | Fix applied (commit / PR) |
+| --- | --- |
+| `__________` | `__________` |
+
