@@ -10,6 +10,7 @@ import zipfile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from patch_rapidocr_execstack import (  # noqa: E402
     PackagingError,
+    check_application_jar,
     clear_executable_stack,
     executable_stack_flags,
     patch_application_jar,
@@ -81,6 +82,32 @@ class RapidOcrPackagingTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             application_jar = Path(directory) / "application.jar"
             application_jar.write_bytes(archive({"example": b"value"}))
+
+            with self.assertRaises(PackagingError):
+                patch_application_jar(application_jar)
+
+    def test_check_rejects_an_executable_stack_requirement(self):
+        dependency_name = (
+            "BOOT-INF/lib/rapidocr-onnx-linux-x86_64-1.2.2.jar"
+        )
+        dependency = archive({"lib/libRapidOcr.so": executable_stack_elf()})
+
+        with tempfile.TemporaryDirectory() as directory:
+            application_jar = Path(directory) / "application.jar"
+            application_jar.write_bytes(archive({dependency_name: dependency}))
+
+            with self.assertRaises(PackagingError):
+                check_application_jar(application_jar)
+
+    def test_rejects_an_invalid_native_library(self):
+        dependency_name = (
+            "BOOT-INF/lib/rapidocr-onnx-linux-x86_64-1.2.2.jar"
+        )
+        dependency = archive({"lib/libRapidOcr.so": b"not an ELF file"})
+
+        with tempfile.TemporaryDirectory() as directory:
+            application_jar = Path(directory) / "application.jar"
+            application_jar.write_bytes(archive({dependency_name: dependency}))
 
             with self.assertRaises(PackagingError):
                 patch_application_jar(application_jar)
