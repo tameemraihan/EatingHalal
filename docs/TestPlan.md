@@ -12,3 +12,21 @@ behaviour-driven acceptance tests. It does **not** cover manual exploratory UI
 testing or load/performance testing, which are out of scope for this course
 project.
 
+## 2. Test approach
+
+The team uses **Behaviour-Driven Development (BDD)** with **Cucumber** and
+Gherkin (`Given`/`When`/`Then`). Each use case has a `.feature` file whose
+scenarios correspond to the paths in that use case's activity diagram
+(happy path, alternative flows, and error flows). Step definitions live in
+`backend/src/test/java/com/eatinghalal/steps/`.
+
+Two suites are run:
+
+| Suite | Location | Purpose |
+| --- | --- | --- |
+| Resetting suite | `backend/src/test/resources/features/` | Fast, isolated; database reset between scenarios. Covers UC01–UC05. |
+| Persistent suite | `backend/src/test/resources/persistent-features/` | Runs against a real PostgreSQL database **without modifying it**, to prove persistence and read-only safety. |
+
+Runners: `CucumberTest` (resetting) and `PersistentDatabaseCucumberIT` (persistent).
+Helper scripts: `scripts/run-resetting-cucumber.sh`, `scripts/run-persistent-cucumber.sh`.
+
