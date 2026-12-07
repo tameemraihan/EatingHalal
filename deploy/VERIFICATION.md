@@ -50,3 +50,7 @@ List anything where the real steps differed from what SETUP.md/README.md say
 | --- | --- |
 | `__________` | `__________` |
 
+## 5. Outcome
+
+- Overall result: `__________` (verified working / verified with fixes / blocked)
+- Follow-up YouTrack tickets opened: `__________`
