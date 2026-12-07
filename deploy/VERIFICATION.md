@@ -33,3 +33,11 @@ Record the outcome of each checkpoint.
 - [ ] Local HTTP check returns success — result: `__________`
 - [ ] App reachable over HTTP/HTTPS from a browser; a core flow works (e.g. add to shopping list, refresh, item persists) — result: `__________`
 
+## 3. Evidence
+
+Attach or link screenshots / terminal transcripts proving the service came up and a
+CRUD flow worked. (Store large captures under `docs/assets/` and link them here.)
+
+- Evidence 1: `__________`
+- Evidence 2: `__________`
+
