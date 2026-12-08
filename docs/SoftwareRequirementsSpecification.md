@@ -116,7 +116,7 @@ Frontend:
 -IntelliJ
 
 Project Management:
-- YouTrack
+- [YouTrack](https://eatinghalal.youtrack.cloud/dashboard?id=177-2)
 
 Deployment:
 - Docker Compose or the native helper for local PostgreSQL
