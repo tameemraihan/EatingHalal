@@ -83,6 +83,7 @@ The reset runner requires explicit permission and refuses any external database 
 ## Links
 
 - [EatingHalal Blog](https://eatinghalal2.wordpress.com)
+- [EatingHalal Public Dashboard](https://eatinghalal.youtrack.cloud/dashboard?id=177-2)
 - [GitHub Repository](https://github.com/tameemraihan/EatingHalal)
 
 ## Screenshots of Frontend
