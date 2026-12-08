@@ -2,7 +2,7 @@
 
 The deployment instructions now live in the [deploy folder](../../deploy/README.md). Follow the [complete setup checklist](../../deploy/SETUP.md) for shared directory permissions, the private runtime environment file, native PostgreSQL, Nginx, systemd, [SSH](../Glossary.md#ssh) key generation, verified host keys and GitHub secrets/variables.
 
-The [workflow](../../.github/workflows/ci-cd.yml) checks every push and pull request. It lints, audits, tests and builds the frontend, then tests the backend with real isolated PostgreSQL and packages the frontend inside the Spring Boot [JAR](../Glossary.md#jar). Coverage, test reports and the combined application-release artifact are retained in Actions.
+The [workflow](../../.github/workflows/ci-cd.yml) checks every push and pull request. It lints, audits, tests and builds the frontend, then tests the backend with real isolated PostgreSQL and packages the frontend inside the Spring Boot [JAR](../Glossary.md#jar). It also runs `python3 scripts/check-documentation.py` to validate local documentation links and use-case structure. Coverage, test reports and the combined application-release artifact are retained in Actions.
 
 Deployment is gated on all check jobs, an approved main push and DEPLOY_ENABLED=true. It downloads the compiled release from the same run, verifies its commit/checksum and sends it by [SCP](../Glossary.md#scp) over [SSH](../Glossary.md#ssh). The root-owned [activation helper](../../deploy/activate-release.sh) validates the upload, switches releases and restarts systemd. The [VM](../Glossary.md#vm) needs a Java runtime and normal Linux runtime utilities; gh, Git, Node, npm, Maven, a [JDK](../Glossary.md#jdk) and an Actions runner are not required there.
 
