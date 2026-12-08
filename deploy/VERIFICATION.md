@@ -53,4 +53,4 @@ List anything where the real steps differed from what SETUP.md/README.md say
 ## 5. Outcome
 
 - Overall result: verified with fixes
-- Follow-up YouTrack tickets opened: `__________`
+- Follow-up YouTrack tickets opened: None
