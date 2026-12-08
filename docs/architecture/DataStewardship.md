@@ -1,6 +1,6 @@
 # Data Stewardship and [CRC](../Glossary.md#crc) Evidence
 
-These artifacts supplement the [architecture document](SoftwareArchitectureDocument.md). It records the application's data responsibilities, provenance and access boundaries.
+These artifacts supplement the [architecture document](SoftwareArchitectureDocument.md). They record the application's data responsibilities, provenance and access boundaries.
 
 ## [CRC](../Glossary.md#crc) card
 
