@@ -36,7 +36,7 @@ Helper scripts: `scripts/run-resetting-cucumber.sh`, `scripts/run-persistent-cuc
 | --- | --- | --- |
 | **UC01 Search for a product** | `features/uc01_search_product.feature` | Display matching products; Offer photo upload when no match; Start photo upload after unsuccessful search; Import external result when no local match; Keep full external catalogue on repeated search; Normalise whitespace and letter case in product search |
 | **UC02 View halal status** | `features/uc02_view_halal_status.feature` | Display a stored assessment; Create and store an assessment when none exists; Do not present an unsupported assessment as confirmed |
-| **UC03 Upload product photo** | `features/uc03_upload_product_photo.feature` | Extract canonical data from a valid photo; Reject an invalid image and accept a replacement; Request a clearer photo when text unreadable; Continue when optional details missing; Save complete image-derived product only on explicit request; Reject incomplete explicit save |
+| **UC03 Upload product photo** | `features/uc03_upload_product_photo.feature` | Extract canonical data from a valid photo; Reject an invalid image and accept a replacement; Request a clearer photo when text unreadable; Continue when optional details missing; Save complete image-derived product only on explicit request; Reject incomplete explicit save; Reject a valid image in an unsupported format |
 | **UC04 Manage stored assessments** | `features/uc04_manage_stored_halal_assessment_results.feature` | View a matching stored assessment; Show no results for unmatched criteria; Refine a stored-assessment search; Delete a stored assessment; Prevent unauthorised access; Prevent unauthorised deletion |
 | **UC05 Manage shopping list** | `features/uc05_manage_shopping_list.feature` | View populated/empty list; Add product; Prevent duplicates; Remove product; Clear list; Update quantity; Reject invalid quantity; Second user cannot update another's list; Do not save a Haram-assessed product; Reject mutation without CSRF token |
 | **Persistence & security** | `persistent-features/persistent_database.feature` | Search without importing; Inspect image input options; Produce a temporary assessment; Deny anonymous access to protected resources |
@@ -68,7 +68,6 @@ CI runs both automatically on every push to `main` before a release artifact is 
 These are gaps identified while compiling this plan — each should become a new
 scenario + a YouTrack ticket:
 
-- **UC03:** reject an unsupported image format (e.g. `.bmp`/`.gif`) with a clear message.
 - **UC05:** adding a product when the list is at an upper bound (if a cap exists) behaves predictably.
 - **Security (persistent):** an authenticated user cannot read another user's stored assessment by guessing its id.
 
