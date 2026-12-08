@@ -106,9 +106,17 @@ jobs:
       - run: python3 scripts/tests/test_deployment.py
       - run: python3 scripts/tests/test_rapidocr_packaging.py
 
+  documentation:
+    name: Documentation checks
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 scripts/check-documentation.py
+
   deploy:
     name: Deploy approved main commit
-    needs: [frontend, backend, deployment-script]
+    needs: [frontend, backend, deployment-script, documentation]
     # Deployment remains gated by successful checks, main and DEPLOY_ENABLED.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-22.04
